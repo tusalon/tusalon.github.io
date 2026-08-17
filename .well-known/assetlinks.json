@@ -5,4 +5,11 @@
     "package_name": "com.rservasroma.clientes",
     "sha256_cert_fingerprints": ["85:5C:AA:AD:45:DF:59:B4:55:63:4D:4B:E4:58:CF:F0:56:15:4D:94:EC:5B:2B:CD:DE:AD:0A:CC:B9:05:7B:45"]
   }
+}, {
+  "relation": ["delegate_permission/common.handle_all_urls", "delegate_permission/common.use_as_origin"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "cu.donpadron.admin",
+    "sha256_cert_fingerprints": ["D7:C6:E4:2F:41:9F:96:9F:AE:ED:49:A1:0E:26:98:B2:9A:0F:7B:91:61:AD:A7:70:36:FF:FF:22:5A:67:3C:F5"]
+  }
 }]
