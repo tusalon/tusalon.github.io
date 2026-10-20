@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Abriendo RservasRoma…</title>
+<meta http-equiv="refresh" content="3; url=/HouseofRservasRoma/">
+<script>
+  // GitHub Pages distingue mayúsculas en la dirección y algunos teléfonos la ponen en minúsculas
+  // (/houseofrservasroma/ en vez de /HouseofRservasRoma/). Esta página la corrige y conserva el resto
+  // de la ruta, la consulta (?fuente=facebook) y el ancla (#...). Cualquier otra ruta desconocida va al inicio.
+  (function () {
+    var BASE = '/HouseofRservasRoma';
+    var ruta = location.pathname;
+    var minus = ruta.toLowerCase();
+    var destino = BASE + '/';
+    if (minus === BASE.toLowerCase() || minus.indexOf(BASE.toLowerCase() + '/') === 0) {
+      var resto = ruta.slice(BASE.length);       // la parte que sigue, tal como vino
+      destino = BASE + (resto || '/');
+      destino += location.search + location.hash;
+    }
+    // Evita un bucle si ya estamos en la dirección correcta
+    if (destino !== ruta + location.search + location.hash) location.replace(destino);
+  })();
+</script>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background: #fff6fa; color: #1b1020; text-align: center; }
+  p { margin: 0 0 16px; }
+  a { display: inline-block; padding: 14px 24px; border-radius: 9999px; background: #d4227a; color: #fff; font-weight: 700; text-decoration: none; }
+</style>
+</head>
+<body>
+  <main>
+    <p>Abriendo RservasRoma…</p>
+    <a href="/HouseofRservasRoma/">Ir a RservasRoma</a>
+  </main>
+</body>
+</html>
