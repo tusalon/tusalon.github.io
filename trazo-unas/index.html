@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Trazo Uñas</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<meta name="theme-color" content="#d6336c">
+<style>
+:root{--ink:#2b2230;--muted:#7a6f80;--bg:#fff7fa;--card:#fff;--line:#f0d9e3;--pink:#d6336c;--pink-d:#b0245a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:560px;margin:auto;padding:12px 16px 40px}
+h1{font-size:18px;margin:0 0 10px}
+button,.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 12px;cursor:pointer;text-align:center}
+button.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.primary{background:var(--pink);border-color:var(--pink);color:#fff;font-weight:600}
+.primary:active{background:var(--pink-d)}
+.tabs,.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.stage{height:60vh;min-height:320px;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;touch-action:none}
+.stage canvas{width:100%;height:100%;display:block}
+.hint{color:var(--muted);font-size:13px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;display:grid;gap:10px}
+.card h2{font-size:13px;margin:0;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.row{display:grid;gap:4px}
+.row span{display:flex;justify-content:space-between}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input[type=range]{width:100%;accent-color:var(--pink)}
+input[type=number],select{font:inherit;width:100%;padding:8px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.chk{display:flex;gap:8px;align-items:center}
+.scroll{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:10px;text-align:center}
+.scroll canvas{display:inline-block}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Trazo Uñas</h1>
+<nav class="tabs"><button id="t1" class="on">1 · Imagen y malla</button><button id="t2">2 · Vista uña 1:1</button></nav>
+
+<section id="v1">
+  <div class="stage"><canvas id="cv"></canvas></div>
+  <div class="seg" style="margin-top:10px"><button id="toolImg" class="on">Mover imagen</button><button id="toolGrid">Editar malla</button></div>
+  <p class="hint" id="hint"></p>
+
+  <div class="card">
+    <h2>Imagen y uña</h2>
+    <label class="btn primary" for="file">Subir imagen</label>
+    <input id="file" type="file" accept="image/*" hidden>
+    <label class="row"><span>Forma</span>
+      <select id="shape"><option value="stiletto">Stiletto</option><option value="almendra">Almendra</option><option value="coffin">Coffin</option><option value="cuadrada">Cuadrada</option></select></label>
+    <div class="two">
+      <label class="row"><span>Ancho (mm)</span><input id="w" type="number" min="5" max="40" step="0.5" value="18"></label>
+      <label class="row"><span>Largo (mm)</span><input id="l" type="number" min="10" max="120" step="0.5" value="55"></label>
+    </div>
+    <label class="row"><span>Zoom imagen</span><input id="zoom" type="range" min="0.1" max="6" step="0.01" value="1"></label>
+  </div>
+
+  <div class="card">
+    <h2>Malla</h2>
+    <label class="chk"><input id="axis" type="checkbox" checked> Eje central</label>
+    <label class="row"><span>Líneas verticales <b id="vertO">2</b></span><input id="vert" type="range" min="0" max="6" value="2"></label>
+    <label class="row"><span>Cuadrícula (columnas) <b id="colsO">0</b></span><input id="cols" type="range" min="0" max="8" value="0"></label>
+    <div class="two"><button id="chain">Círculos en cadena</button><button id="clear">Quitar círculos</button></div>
+  </div>
+
+  <div class="card" id="selCard" hidden>
+    <h2>Círculo seleccionado</h2>
+    <label class="row"><span>Tamaño</span><input id="rad" type="range" min="0.05" max="1.2" step="0.01"></label>
+    <label class="row"><span>Rayos <b id="kO"></b></span><input id="k" type="range" min="0" max="12"></label>
+    <button id="del">Borrar círculo</button>
+  </div>
+  <button id="saveEdit" class="primary" style="width:100%">Guardar imagen con malla (PNG)</button>
+</section>
+
+<section id="v2" hidden>
+  <div class="scroll"><canvas id="cn"></canvas></div>
+  <div class="card">
+    <h2>Escala real</h2>
+    <label class="row"><span>Calibrar pantalla <b id="ppmO"></b> px/mm</span><input id="ppm" type="range" min="2" max="10" step="0.01"></label>
+    <p class="hint" style="margin:0">Pon una regla junto a la pantalla y ajusta hasta que las marcas de mm coincidan. Solo hace falta una vez.</p>
+    <label class="chk"><input id="bg" type="checkbox"> Ver imagen de fondo</label>
+  </div>
+  <button id="saveNail" class="primary" style="width:100%">Guardar PNG 1:1 (300 dpi)</button>
+  <p class="hint">Para imprimirlo a tamaño real, imprime al 100% (sin «ajustar a página»).</p>
+</section>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const SHAPES={stiletto:[18,55],almendra:[16,38],coffin:[16,40],cuadrada:[16,30]};
+const S={img:null,view:1,tool:'img',shape:'stiletto',w:18,l:55,k:1,ix:.5,iy:1.5,axis:true,vert:2,cols:0,circles:[],sel:-1,lastR:.5,bg:false,
+  ppm:matchMedia('(pointer:coarse)').matches?6.3:3.78};
+try{const p=+localStorage.getItem('ppm');if(p>=2&&p<=10)S.ppm=p}catch(e){}
+let F={x:0,y:0,w:1,h:1};
+
+/* ---------- geometría ---------- */
+function nailPath(c,f,shape=S.shape){
+  const P=(u,v)=>[f.x+u*f.w,f.y+v*f.h],m=(u,v)=>c.moveTo(...P(u,v)),l=(u,v)=>c.lineTo(...P(u,v)),
+        b=(a,b2,c2,d,e,g)=>c.bezierCurveTo(...P(a,b2),...P(c2,d),...P(e,g));
+  c.beginPath();m(0,0);l(1,0);
+  if(shape==='stiletto'){l(1,.3);l(.5,1);l(0,.3)}
+  else if(shape==='almendra'){l(1,.35);b(1,.7,.7,.92,.5,1);b(.3,.92,0,.7,0,.35)}
+  else if(shape==='coffin'){l(1,.4);l(.8,1);l(.2,1);l(0,.4)}
+  else{l(1,1);l(0,1)}
+  c.closePath();
+}
+function frame(cw,ch){
+  const p=16,s=Math.max(.1,Math.min((cw-2*p)/S.w,(ch-2*p)/S.l)),w=S.w*s,h=S.l*s;
+  return{x:(cw-w)/2,y:(ch-h)/2,w,h};
+}
+function fit(){S.k=Math.max(1,(S.l/S.w)*(S.img.width/S.img.height));S.ix=.5;S.iy=S.l/S.w/2;$('zoom').value=S.k}
+function chain(){
+  const r=.5,st=1.6*r*S.w/S.l;S.circles=[];
+  for(let v=r*S.w/S.l;v<=1;v+=st)S.circles.push({u:.5,v,r,k:4});
+  S.sel=-1;
+}
+const imgRect=f=>{const dw=S.k*f.w,dh=dw*S.img.height/S.img.width;return[f.x+S.ix*f.w-dw/2,f.y+S.iy*f.w-dh/2,dw,dh]};
+
+/* ---------- dibujo ---------- */
+function grid(c,f,o){
+  c.lineWidth=o.lw;c.strokeStyle=o.col;c.beginPath();
+  const L=(a,b,d,e)=>{c.moveTo(a,b);c.lineTo(d,e)};
+  if(S.axis)L(f.x+f.w/2,f.y,f.x+f.w/2,f.y+f.h);
+  for(let i=1;i<=S.vert;i++){const x=f.x+f.w*i/(S.vert+1);L(x,f.y,x,f.y+f.h)}
+  if(S.cols>1){const s=f.w/S.cols;
+    for(let i=1;i<S.cols;i++)L(f.x+i*s,f.y,f.x+i*s,f.y+f.h);
+    for(let y=s;y<f.h;y+=s)L(f.x,f.y+y,f.x+f.w,f.y+y)}
+  for(const ci of S.circles){
+    const cx=f.x+ci.u*f.w,cy=f.y+ci.v*f.h,r=ci.r*f.w;
+    c.moveTo(cx+r,cy);c.arc(cx,cy,r,0,7);
+    for(let i=0;i<ci.k;i++){const a=i*Math.PI/ci.k,dx=r*Math.cos(a),dy=r*Math.sin(a);L(cx-dx,cy-dy,cx+dx,cy+dy)}
+  }
+  c.stroke();
+}
+function render(c,f,o){
+  if(S.img&&o.img){
+    if(o.edit){c.globalAlpha=.35;c.drawImage(S.img,...imgRect(f));c.globalAlpha=1}
+    c.save();nailPath(c,f);c.clip();c.globalAlpha=o.edit?1:.5;c.drawImage(S.img,...imgRect(f));c.restore();
+  }
+  c.save();
+  if(o.edit){c.beginPath();c.rect(f.x,f.y,f.w,f.h);c.clip()}else nailPath(c,f),c.clip();
+  grid(c,f,o);c.restore();
+  nailPath(c,f);
+  if(o.edit){c.strokeStyle='#fff';c.lineWidth=4;c.stroke();c.strokeStyle='#d6336c';c.lineWidth=1.5;c.stroke()}
+  else{c.strokeStyle='#000';c.lineWidth=o.lw*1.5;c.stroke()}
+}
+function paintEdit(cv,cw,ch,d,hd){
+  if(cv.width!==Math.round(cw*d)||cv.height!==Math.round(ch*d)){cv.width=Math.round(cw*d);cv.height=Math.round(ch*d)}
+  const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.fillStyle='#fff';c.fillRect(0,0,cw,ch);
+  F=frame(cw,ch);
+  if(!S.img&&hd){c.fillStyle='#b9aab5';c.font='14px system-ui';c.textAlign='center';c.fillText('Sube una imagen para empezar',cw/2,24)}
+  render(c,F,{edit:1,img:1,lw:1.5,col:'#2563eb'});
+  if(hd&&S.sel>=0){
+    const ci=S.circles[S.sel],cx=F.x+ci.u*F.w,cy=F.y+ci.v*F.h,r=ci.r*F.w;
+    c.strokeStyle='#e11d48';c.lineWidth=2.5;c.beginPath();c.arc(cx,cy,r,0,7);c.stroke();
+    for(const[x,y]of[[cx,cy],[cx+r,cy]]){c.beginPath();c.arc(x,y,7,0,7);c.fillStyle='#e11d48';c.fill();c.strokeStyle='#fff';c.lineWidth=2;c.stroke()}
+  }
+}
+const MARGIN={l:8,t:7,r:3,b:3};
+function paintNail(cv,ppm,scale,css){
+  const cw=(S.w+MARGIN.l+MARGIN.r)*ppm,ch=(S.l+MARGIN.t+MARGIN.b)*ppm;
+  cv.width=Math.round(cw*scale);cv.height=Math.round(ch*scale);
+  if(css){cv.style.width=cw+'px';cv.style.height=ch+'px'}
+  const c=cv.getContext('2d');c.setTransform(scale,0,0,scale,0,0);c.fillStyle='#fff';c.fillRect(0,0,cw,ch);
+  const f={x:MARGIN.l*ppm,y:MARGIN.t*ppm,w:S.w*ppm,h:S.l*ppm};
+  render(c,f,{edit:0,img:S.bg,lw:Math.max(1,.2*ppm),col:'#222'});
+  // regla en mm: izquierda = largo desde la cutícula, arriba = ancho
+  c.strokeStyle=c.fillStyle='#555';c.lineWidth=Math.max(1,.12*ppm);c.font=`${2.2*ppm}px system-ui`;c.beginPath();
+  const tick=mm=>mm%10?mm%5?1:2:3.5;
+  for(let mm=0;mm<=S.l;mm++){const y=f.y+mm*ppm;c.moveTo(f.x-.5*ppm,y);c.lineTo(f.x-(.5+tick(mm))*ppm,y)}
+  for(let mm=0;mm<=S.w;mm++){const x=f.x+mm*ppm;c.moveTo(x,f.y-.5*ppm);c.lineTo(x,f.y-(.5+tick(mm))*ppm)}
+  c.stroke();
+  c.textAlign='right';c.textBaseline='middle';
+  for(let mm=10;mm<=S.l;mm+=10)c.fillText(mm,f.x-4.3*ppm,f.y+mm*ppm);
+  c.textAlign='center';c.textBaseline='bottom';
+  for(let mm=0;mm<=S.w;mm+=10)c.fillText(mm,f.x+mm*ppm,f.y-4.3*ppm);
+}
+function draw(){
+  if(S.view===1){const cv=$('cv');paintEdit(cv,cv.clientWidth,cv.clientHeight,devicePixelRatio||1,true)}
+  else paintNail($('cn'),S.ppm,devicePixelRatio||1,true);
+}
+function save(cv,name){cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)})}
+
+/* ---------- interacción en el lienzo ---------- */
+const P=new Map();let drag=null;
+const pt=e=>{const r=$('cv').getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+function zoomAt(fct,mx,my,dx=0,dy=0){
+  const px=(mx-F.x)/F.w,py=(my-F.y)/F.w;
+  S.k*=fct;S.ix=px+(S.ix-px)*fct+dx/F.w;S.iy=py+(S.iy-py)*fct+dy/F.w;
+  $('zoom').value=S.k;
+}
+function syncSel(){
+  const ci=S.circles[S.sel];$('selCard').hidden=!ci;
+  if(ci){$('rad').value=ci.r;$('k').value=ci.k;$('kO').textContent=ci.k}
+}
+const cv=$('cv');
+cv.addEventListener('pointerdown',e=>{
+  cv.setPointerCapture(e.pointerId);const p=pt(e);P.set(e.pointerId,p);
+  if(S.tool!=='grid'||P.size>1)return;
+  let hit=null;
+  for(let i=S.circles.length-1;i>=0&&!hit;i--){
+    const ci=S.circles[i],d=Math.hypot(p.x-(F.x+ci.u*F.w),p.y-(F.y+ci.v*F.h));
+    if(d<24)hit={i,t:'move'};else if(Math.abs(d-ci.r*F.w)<14)hit={i,t:'size'};
+  }
+  if(!hit){S.circles.push({u:(p.x-F.x)/F.w,v:(p.y-F.y)/F.h,r:S.lastR,k:4});hit={i:S.circles.length-1,t:'move'}}
+  S.sel=hit.i;drag=hit;syncSel();draw();
+});
+cv.addEventListener('pointermove',e=>{
+  const o=P.get(e.pointerId);if(!o)return;const p=pt(e);P.set(e.pointerId,p);
+  if(S.tool==='img'&&S.img){
+    if(P.size===1){S.ix+=(p.x-o.x)/F.w;S.iy+=(p.y-o.y)/F.w}
+    else if(P.size===2){
+      const en=[...P.entries()],cur=en.map(x=>x[1]),prv=en.map(([id,v])=>id===e.pointerId?o:v);
+      const d0=Math.hypot(prv[0].x-prv[1].x,prv[0].y-prv[1].y),d1=Math.hypot(cur[0].x-cur[1].x,cur[0].y-cur[1].y);
+      const m0={x:(prv[0].x+prv[1].x)/2,y:(prv[0].y+prv[1].y)/2},m1={x:(cur[0].x+cur[1].x)/2,y:(cur[0].y+cur[1].y)/2};
+      if(d0>0)zoomAt(d1/d0,m0.x,m0.y,m1.x-m0.x,m1.y-m0.y);
+    }
+    draw();
+  }else if(S.tool==='grid'&&drag){
+    const ci=S.circles[drag.i];
+    if(drag.t==='move'){ci.u=(p.x-F.x)/F.w;ci.v=(p.y-F.y)/F.h}
+    else{ci.r=Math.max(.05,Math.hypot(p.x-(F.x+ci.u*F.w),p.y-(F.y+ci.v*F.h))/F.w);S.lastR=ci.r;$('rad').value=ci.r}
+    draw();
+  }
+});
+const up=e=>{P.delete(e.pointerId);if(!P.size)drag=null};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{
+  if(S.tool!=='img'||!S.img)return;e.preventDefault();
+  const p=pt(e);zoomAt(Math.exp(-e.deltaY*.0015),p.x,p.y);draw();
+},{passive:false});
+
+/* ---------- controles ---------- */
+const on=(id,fn,ev='input')=>$(id).addEventListener(ev,fn);
+function view(n){S.view=n;$('v1').hidden=n!==1;$('v2').hidden=n!==2;$('t1').classList.toggle('on',n===1);$('t2').classList.toggle('on',n===2);draw()}
+on('t1',()=>view(1),'click');on('t2',()=>view(2),'click');
+function tool(t){
+  S.tool=t;$('toolImg').classList.toggle('on',t==='img');$('toolGrid').classList.toggle('on',t==='grid');
+  $('hint').textContent=t==='img'?'Arrastra para mover la imagen; pellizca (o rueda del ratón) para hacer zoom.'
+    :'Toca para añadir un círculo. Arrastra su centro para moverlo o su borde para cambiar el tamaño.';
+}
+on('toolImg',()=>tool('img'),'click');on('toolGrid',()=>tool('grid'),'click');tool('img');
+on('file',e=>{
+  const f=e.target.files[0];if(!f)return;const im=new Image();
+  im.onload=()=>{S.img=im;fit();draw()};im.src=URL.createObjectURL(f);
+},'change');
+on('shape',e=>{S.shape=e.target.value;[S.w,S.l]=SHAPES[S.shape];$('w').value=S.w;$('l').value=S.l;chain();syncSel();if(S.img)fit();draw()},'change');
+for(const[id,key]of[['w','w'],['l','l']])on(id,e=>{const v=+e.target.value;if(v>0){S[key]=v;draw()}});
+on('zoom',e=>{zoomAt(+e.target.value/S.k,F.x+F.w/2,F.y+F.h/2);draw()});
+on('axis',e=>{S.axis=e.target.checked;draw()});
+on('vert',e=>{S.vert=+e.target.value;$('vertO').textContent=S.vert;draw()});
+on('cols',e=>{S.cols=+e.target.value;$('colsO').textContent=S.cols;draw()});
+on('chain',()=>{chain();syncSel();draw()},'click');
+on('clear',()=>{S.circles=[];S.sel=-1;syncSel();draw()},'click');
+on('rad',e=>{const ci=S.circles[S.sel];if(ci){ci.r=S.lastR=+e.target.value;draw()}});
+on('k',e=>{const ci=S.circles[S.sel];if(ci){ci.k=+e.target.value;$('kO').textContent=ci.k;draw()}});
+on('del',()=>{S.circles.splice(S.sel,1);S.sel=-1;syncSel();draw()},'click');
+on('saveEdit',()=>{const t=document.createElement('canvas');paintEdit(t,cv.clientWidth,cv.clientHeight,2,false);save(t,'trazo-imagen.png')},'click');
+on('ppm',e=>{S.ppm=+e.target.value;$('ppmO').textContent=S.ppm.toFixed(2);try{localStorage.setItem('ppm',S.ppm)}catch(x){}draw()});
+on('bg',e=>{S.bg=e.target.checked;draw()});
+on('saveNail',()=>{const t=document.createElement('canvas');paintNail(t,300/25.4,1,false);save(t,'trazo-una-1a1.png')},'click');
+$('ppm').value=S.ppm;$('ppmO').textContent=S.ppm.toFixed(2);
+addEventListener('resize',draw);
+chain();draw();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
