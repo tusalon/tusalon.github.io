@@ -1,0 +1,26 @@
+{
+  "name": "Planificador LR · RservasRoma",
+  "short_name": "Planificador",
+  "description": "Pendientes entre LR Pro Line y RservasRoma, sincronizados en tiempo real.",
+  "lang": "es",
+  "start_url": "/planificador/",
+  "scope": "/planificador/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f7f8",
+  "theme_color": "#18181b",
+  "icons": [
+    {
+      "src": "icono.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icono.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
