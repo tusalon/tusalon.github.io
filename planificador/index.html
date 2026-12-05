@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#e83387">
+<title>Planificador LR ↔ RservasRoma</title>
+<style>
+  :root{
+    --fucsia:#e83387;
+    --fucsia-suave:#fde8f1;
+    --fondo:#faf7f9;
+    --tarjeta:#ffffff;
+    --texto:#241c21;
+    --texto-suave:#7a6c74;
+    --borde:#eedde6;
+    --verde:#1b9e62;
+    --verde-suave:#e3f6ec;
+    --ambar:#c77700;
+    --ambar-suave:#fdf2df;
+    --rojo:#d13438;
+    --rojo-suave:#fdeaea;
+    --azul:#2563eb;
+    --azul-suave:#e8effd;
+    --radio:14px;
+    --sombra:0 2px 10px rgba(232,51,135,.08);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{background:var(--fondo);color:var(--texto);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;padding-bottom:90px}
+  button{font-family:inherit;cursor:pointer;border:none;background:none}
+  input,textarea,select{font-family:inherit;font-size:15px}
+
+  header{background:linear-gradient(135deg,#e83387,#c2186a);color:#fff;padding:18px 16px 14px;position:sticky;top:0;z-index:30;box-shadow:0 2px 12px rgba(194,24,106,.35)}
+  header h1{font-size:17px;font-weight:800;letter-spacing:.2px;display:flex;align-items:center;gap:8px}
+  header .sub{font-size:12px;opacity:.85;margin-top:3px}
+  .head-row{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:980px;margin:0 auto}
+  .campana{position:relative;font-size:21px;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff}
+  .campana .badge{position:absolute;top:-4px;right:-4px;background:#fff;color:var(--fucsia);font-size:11px;font-weight:800;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+
+  .contenedor{max-width:980px;margin:0 auto;padding:14px 12px}
+
+  /* resumen */
+  .resumen{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+  .stat{background:var(--tarjeta);border:1px solid var(--borde);border-radius:var(--radio);padding:10px 8px;text-align:center;box-shadow:var(--sombra)}
+  .stat b{display:block;font-size:22px}
+  .stat span{font-size:11px;color:var(--texto-suave);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+  .stat.s-pend b{color:var(--ambar)}
+  .stat.s-rev b{color:var(--azul)}
+  .stat.s-ok b{color:var(--verde)}
+
+  /* filtros */
+  .filtros{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+  .filtros input[type=search]{flex:1;min-width:140px;padding:10px 12px;border:1px solid var(--borde);border-radius:12px;background:#fff;outline:none}
+  .filtros input[type=search]:focus{border-color:var(--fucsia)}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{padding:7px 12px;border-radius:999px;font-size:13px;font-weight:600;background:#fff;border:1px solid var(--borde);color:var(--texto-suave)}
+  .chip.activo{background:var(--fucsia);border-color:var(--fucsia);color:#fff}
+
+  /* lanes */
+  .lanes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:760px){.lanes{grid-template-columns:1fr}}
+  .lane{background:var(--tarjeta);border:1px solid var(--borde);border-radius:var(--radio);padding:12px;box-shadow:var(--sombra)}
+  .lane h2{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;display:flex;align-items:center;gap:8px;margin-bottom:10px;color:var(--texto)}
+  .lane h2 .cnt{margin-left:auto;background:var(--fucsia-suave);color:var(--fucsia);font-size:12px;padding:2px 9px;border-radius:999px}
+  .lane .dir{font-size:11px;color:var(--texto-suave);margin:-6px 0 10px;font-weight:500}
+
+  /* tarjetas */
+  .item{border:1px solid var(--borde);border-radius:12px;padding:11px 12px;margin-bottom:9px;background:#fff;position:relative;transition:box-shadow .15s}
+  .item:active{box-shadow:var(--sombra)}
+  .item.e-cumplido{opacity:.72;background:#fcfefd;border-color:#d8eee2}
+  .item.vencido{border-color:#f3b8ba}
+  .item .titulo{font-size:15px;font-weight:700;line-height:1.3;padding-right:26px}
+  .item.e-cumplido .titulo{text-decoration:line-through;text-decoration-color:var(--verde);text-decoration-thickness:1.5px}
+  .item .detalle{font-size:13px;color:var(--texto-suave);margin-top:4px;line-height:1.45;white-space:pre-wrap}
+  .item .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+  .tag{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px}
+  .t-estado.por-hacer{background:var(--ambar-suave);color:var(--ambar)}
+  .t-estado.en-revision{background:var(--azul-suave);color:var(--azul)}
+  .t-estado.cumplido{background:var(--verde-suave);color:var(--verde)}
+  .t-pri.alta{background:var(--rojo-suave);color:var(--rojo)}
+  .t-pri.media{background:var(--ambar-suave);color:var(--ambar)}
+  .t-pri.baja{background:#eef1f4;color:#5a6672}
+  .t-fecha{background:#f3eef1;color:var(--texto-suave)}
+  .t-fecha.vencida{background:var(--rojo-suave);color:var(--rojo)}
+  .item .acciones{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+  .btn{padding:8px 13px;border-radius:10px;font-size:13px;font-weight:700;transition:transform .05s}
+  .btn:active{transform:scale(.96)}
+  .btn-rev{background:var(--azul-suave);color:var(--azul)}
+  .btn-ok{background:var(--verde);color:#fff}
+  .btn-volver{background:#f1edf0;color:var(--texto-suave)}
+  .btn-mini{padding:6px 9px;font-size:13px;background:#f6f1f4;border-radius:9px;color:var(--texto-suave)}
+  .item .editar{position:absolute;top:8px;right:8px;font-size:15px;color:#c9b8c2;padding:4px}
+  .vacio{text-align:center;color:var(--texto-suave);font-size:13px;padding:18px 6px}
+
+  /* FAB */
+  .fab{position:fixed;bottom:22px;right:18px;width:58px;height:58px;border-radius:50%;background:var(--fucsia);color:#fff;font-size:30px;font-weight:300;box-shadow:0 6px 18px rgba(232,51,135,.45);z-index:25;display:flex;align-items:center;justify-content:center;line-height:1}
+
+  /* modal */
+  .velo{position:fixed;inset:0;background:rgba(36,18,28,.45);z-index:40;display:none;align-items:flex-end;justify-content:center}
+  .velo.abierto{display:flex}
+  @media(min-width:600px){.velo{align-items:center}}
+  .modal{background:#fff;border-radius:20px 20px 0 0;width:100%;max-width:560px;max-height:92vh;overflow-y:auto;padding:20px 18px 26px}
+  @media(min-width:600px){.modal{border-radius:20px}}
+  .modal h3{font-size:17px;font-weight:800;margin-bottom:14px}
+  .campo{margin-bottom:12px}
+  .campo label{display:block;font-size:12px;font-weight:700;color:var(--texto-suave);text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px}
+  .campo input[type=text],.campo input[type=date],.campo textarea,.campo select{width:100%;padding:11px 12px;border:1px solid var(--borde);border-radius:11px;outline:none;background:#fff}
+  .campo input:focus,.campo textarea:focus,.campo select:focus{border-color:var(--fucsia)}
+  .campo textarea{min-height:84px;resize:vertical}
+  .fila2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .seg{display:flex;gap:6px}
+  .seg button{flex:1;padding:10px 4px;border-radius:11px;border:1px solid var(--borde);font-size:13px;font-weight:700;color:var(--texto-suave);background:#fff}
+  .seg button.sel{background:var(--fucsia-suave);border-color:var(--fucsia);color:var(--fucsia)}
+  .modal .pie{display:flex;gap:10px;margin-top:16px}
+  .btn-guardar{flex:1;background:var(--fucsia);color:#fff;padding:13px;border-radius:12px;font-size:15px;font-weight:800}
+  .btn-cancelar{padding:13px 16px;border-radius:12px;background:#f1edf0;color:var(--texto-suave);font-weight:700}
+  .btn-borrar{padding:13px 16px;border-radius:12px;background:var(--rojo-suave);color:var(--rojo);font-weight:700}
+
+  /* panel actividad */
+  .panel-act{position:fixed;inset:0;background:var(--fondo);z-index:50;display:none;flex-direction:column}
+  .panel-act.abierto{display:flex}
+  .panel-act .cab{background:linear-gradient(135deg,#e83387,#c2186a);color:#fff;padding:16px;display:flex;align-items:center;gap:12px}
+  .panel-act .cab h2{font-size:16px;flex:1}
+  .panel-act .cab button{color:#fff;font-size:22px;padding:4px 8px}
+  .panel-act .lista{flex:1;overflow-y:auto;padding:14px 12px;max-width:640px;margin:0 auto;width:100%}
+  .evento{background:#fff;border:1px solid var(--borde);border-radius:12px;padding:11px 13px;margin-bottom:8px;font-size:13.5px;line-height:1.45}
+  .evento .cuando{font-size:11px;color:var(--texto-suave);margin-top:4px}
+  .evento.ev-cumplido{border-left:4px solid var(--verde)}
+  .evento.ev-revision{border-left:4px solid var(--azul)}
+  .evento.ev-nuevo{border-left:4px solid var(--fucsia)}
+  .evento.ev-otro{border-left:4px solid #c9b8c2}
+
+  /* herramientas */
+  .herr{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap;justify-content:center}
+  .herr button,.herr label{font-size:12.5px;font-weight:700;color:var(--texto-suave);background:#fff;border:1px solid var(--borde);padding:9px 13px;border-radius:999px;cursor:pointer}
+  .nota-pie{text-align:center;font-size:11px;color:#b5a6ae;margin-top:12px;line-height:1.5;padding:0 16px}
+
+  .toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%) translateY(20px);background:#241c21;color:#fff;padding:11px 18px;border-radius:12px;font-size:13.5px;font-weight:600;opacity:0;transition:all .25s;z-index:60;pointer-events:none;max-width:90vw;text-align:center}
+  .toast.ver{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-row">
+    <div>
+      <h1>💅 Planificador LR ↔ RservasRoma</h1>
+      <div class="sub">Lo que cada proyecto necesita del otro</div>
+    </div>
+    <button class="campana" id="btnCampana" aria-label="Actividad">🔔<span class="badge" id="badgeAct" style="display:none">0</span></button>
+  </div>
+</header>
+
+<div class="contenedor">
+
+  <div class="resumen">
+    <div class="stat s-pend"><b id="stPend">0</b><span>Por hacer</span></div>
+    <div class="stat s-rev"><b id="stRev">0</b><span>En revisión</span></div>
+    <div class="stat s-ok"><b id="stOk">0</b><span>Cumplidos</span></div>
+  </div>
+
+  <div class="filtros">
+    <input type="search" id="buscar" placeholder="Buscar…">
+    <div class="chips" id="chipsEstado">
+      <button class="chip activo" data-f="activos">Activos</button>
+      <button class="chip" data-f="todos">Todos</button>
+      <button class="chip" data-f="cumplido">Cumplidos</button>
+    </div>
+  </div>
+
+  <div class="lanes">
+    <section class="lane">
+      <h2>🧴 LR Pro Line pide <span class="cnt" id="cntLR">0</span></h2>
+      <div class="dir">Necesita esto de RservasRoma / del equipo</div>
+      <div id="laneLR"></div>
+    </section>
+    <section class="lane">
+      <h2>📅 RservasRoma pide <span class="cnt" id="cntRS">0</span></h2>
+      <div class="dir">Necesita esto de LR Pro Line / del equipo</div>
+      <div id="laneRS"></div>
+    </section>
+  </div>
+
+  <div class="herr">
+    <button id="btnCopiar">📋 Copiar resumen</button>
+    <button id="btnExportar">⬇️ Respaldo</button>
+    <label>⬆️ Restaurar<input type="file" id="inpImportar" accept=".json" style="display:none"></label>
+    <button id="btnNotif">🔕 Avisos del navegador</button>
+  </div>
+  <div class="nota-pie">Los datos se guardan en este navegador (teléfono o PC). Usa «Respaldo» y «Restaurar» para pasarlos de un aparato a otro o compartirlos.</div>
+</div>
+
+<button class="fab" id="btnNuevo" aria-label="Nuevo pendiente">+</button>
+
+<!-- Modal crear/editar -->
+<div class="velo" id="velo">
+  <div class="modal">
+    <h3 id="modalTitulo">Nuevo pendiente</h3>
+    <div class="campo">
+      <label>¿Quién lo pide?</label>
+      <div class="seg" id="segLado">
+        <button data-v="lr">🧴 LR Pro Line</button>
+        <button data-v="rs">📅 RservasRoma</button>
+      </div>
+    </div>
+    <div class="campo">
+      <label>Título</label>
+      <input type="text" id="fTitulo" maxlength="120" placeholder="Qué se necesita">
+    </div>
+    <div class="campo">
+      <label>Detalle (opcional)</label>
+      <textarea id="fDetalle" placeholder="Contexto, pasos, con quién…"></textarea>
+    </div>
+    <div class="fila2">
+      <div class="campo">
+        <label>Prioridad</label>
+        <select id="fPrioridad">
+          <option value="alta">🔴 Alta</option>
+          <option value="media" selected>🟡 Media</option>
+          <option value="baja">⚪ Baja</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label>Fecha límite (opcional)</label>
+        <input type="date" id="fFecha">
+      </div>
+    </div>
+    <div class="pie">
+      <button class="btn-cancelar" id="btnCancelar">Cancelar</button>
+      <button class="btn-borrar" id="btnBorrar" style="display:none">Borrar</button>
+      <button class="btn-guardar" id="btnGuardar">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Panel actividad -->
+<div class="panel-act" id="panelAct">
+  <div class="cab">
+    <h2>🔔 Actividad</h2>
+    <button id="btnLimpiarAct" style="font-size:13px;font-weight:700">Limpiar</button>
+    <button id="btnCerrarAct">✕</button>
+  </div>
+  <div class="lista" id="listaAct"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+const CLAVE='planificador-lr-rservas-v1';
+const AHORA=()=>Date.now();
+const uid=()=>'i'+AHORA().toString(36)+Math.random().toString(36).slice(2,7);
+
+/* ---------- datos iniciales (solo la primera vez) ---------- */
+const SEMILLA={
+  items:[
+    {id:uid(),lado:'lr',titulo:'Página web y video TikTok del código Cuba→USA (10 y 5)',detalle:'Aprobado el 30 nov. Falta construir la página y el video. La distribuidora de Cuba gana con clientas en USA: 10 % de descuento para la clienta y 5 % para ella.',prioridad:'alta',fecha:'',estado:'por-hacer',creado:AHORA(),actualizado:AHORA()},
+    {id:uid(),lado:'lr',titulo:'Activar afiliadas en Global (hoy siguen en GoAffPro)',detalle:'Las afiliadas siguen en GoAffPro hasta el corte. En Global están sin activar; el enlace ?codigo= ya funciona en la web.',prioridad:'media',fecha:'',estado:'por-hacer',creado:AHORA(),actualizado:AHORA()},
+    {id:uid(),lado:'lr',titulo:'Web interna nueva de Global LR Pro Line',detalle:'Pendiente con Ricardo y Lily. Ver auditoría y datos de pedidos en la carpeta del proyecto.',prioridad:'media',fecha:'',estado:'por-hacer',creado:AHORA(),actualizado:AHORA()},
+    {id:uid(),lado:'rs',titulo:'Campo de código de distribuidora al configurar el salón',detalle:'El 10 % de LR solo aplica con código (cada distribuidora tiene el suyo) y solo para salones de pago o creados por enlace de distribuidora. RservasRoma necesita pedir ese código en la configuración.',prioridad:'alta',fecha:'',estado:'por-hacer',creado:AHORA(),actualizado:AHORA()},
+    {id:uid(),lado:'rs',titulo:'Definir cómo se valida el salón de pago para el descuento LR',detalle:'El descuento solo es para salones de pago. Falta acordar entre ambos proyectos cómo LR comprueba que el salón está al día en RservasRoma.',prioridad:'media',fecha:'',estado:'en-revision',creado:AHORA(),actualizado:AHORA()}
+  ],
+  eventos:[],
+  noLeidos:0
+};
+
+let estado=cargar();
+function cargar(){
+  try{
+    const crudo=localStorage.getItem(CLAVE);
+    if(!crudo){const s=JSON.parse(JSON.stringify(SEMILLA));s.eventos=[{id:uid(),tipo:'otro',texto:'Planificador creado con los pendientes actuales entre LR Pro Line y RservasRoma.',cuando:AHORA()}];return s;}
+    const d=JSON.parse(crudo);
+    if(!Array.isArray(d.items))throw 0;
+    d.eventos=Array.isArray(d.eventos)?d.eventos:[];
+    d.noLeidos=d.noLeidos|0;
+    return d;
+  }catch(e){return JSON.parse(JSON.stringify(SEMILLA));}
+}
+function guardar(){try{localStorage.setItem(CLAVE,JSON.stringify(estado));}catch(e){toast('⚠️ No se pudo guardar');}}
+
+/* ---------- utilidades ---------- */
+const $=s=>document.querySelector(s);
+function esc(t){const d=document.createElement('div');d.textContent=t==null?'':String(t);return d.innerHTML;}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('ver');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('ver'),2400);}
+function fechaCorta(iso){if(!iso)return'';const[a,m,d]=iso.split('-');const meses=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];return(+d)+' '+meses[(+m)-1]+(a!=String(new Date().getFullYear())?' '+a:'');}
+function hoyISO(){const h=new Date();return h.getFullYear()+'-'+String(h.getMonth()+1).padStart(2,'0')+'-'+String(h.getDate()).padStart(2,'0');}
+function vencida(it){return it.fecha&&it.estado!=='cumplido'&&it.fecha<hoyISO();}
+function cuandoTexto(ts){
+  const dif=AHORA()-ts,min=Math.floor(dif/60000);
+  if(min<1)return'ahora mismo';
+  if(min<60)return'hace '+min+' min';
+  const h=Math.floor(min/60);if(h<24)return'hace '+h+' h';
+  const d=new Date(ts);return d.toLocaleDateString('es',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'});
+}
+const NOMBRES={lr:'LR Pro Line',rs:'RservasRoma'};
+const ESTADOS={'por-hacer':'Por hacer','en-revision':'En revisión','cumplido':'Cumplido ✓'};
+
+/* ---------- eventos / notificaciones ---------- */
+function registrar(tipo,texto,notificar){
+  estado.eventos.unshift({id:uid(),tipo,texto,cuando:AHORA()});
+  if(estado.eventos.length>200)estado.eventos.length=200;
+  estado.noLeidos++;
+  if(notificar&&'Notification'in window&&Notification.permission==='granted'){
+    try{new Notification('Planificador LR ↔ RservasRoma',{body:texto});}catch(e){}
+  }
+}
+
+/* ---------- render ---------- */
+let filtro='activos',busqueda='';
+function render(){
+  const q=busqueda.trim().toLowerCase();
+  const visibles=estado.items.filter(it=>{
+    if(filtro==='activos'&&it.estado==='cumplido')return false;
+    if(filtro==='cumplido'&&it.estado!=='cumplido')return false;
+    if(q&&!(it.titulo+' '+(it.detalle||'')).toLowerCase().includes(q))return false;
+    return true;
+  });
+  const orden={alta:0,media:1,baja:2},ordenE={'por-hacer':0,'en-revision':1,'cumplido':2};
+  visibles.sort((a,b)=>ordenE[a.estado]-ordenE[b.estado]||(vencida(b)-vencida(a))||orden[a.prioridad]-orden[b.prioridad]||b.actualizado-a.actualizado);
+
+  for(const lado of['lr','rs']){
+    const cont=$(lado==='lr'?'#laneLR':'#laneRS');
+    const del=visibles.filter(i=>i.lado===lado);
+    cont.innerHTML=del.length?del.map(plantilla).join(''):'<div class="vacio">Nada aquí 🎉</div>';
+  }
+  $('#cntLR').textContent=estado.items.filter(i=>i.lado==='lr'&&i.estado!=='cumplido').length;
+  $('#cntRS').textContent=estado.items.filter(i=>i.lado==='rs'&&i.estado!=='cumplido').length;
+  $('#stPend').textContent=estado.items.filter(i=>i.estado==='por-hacer').length;
+  $('#stRev').textContent=estado.items.filter(i=>i.estado==='en-revision').length;
+  $('#stOk').textContent=estado.items.filter(i=>i.estado==='cumplido').length;
+  const b=$('#badgeAct');
+  if(estado.noLeidos>0){b.style.display='flex';b.textContent=estado.noLeidos>99?'99+':estado.noLeidos;}else b.style.display='none';
+}
+function plantilla(it){
+  const venc=vencida(it);
+  let acciones='';
+  if(it.estado==='por-hacer')acciones='<button class="btn btn-rev" data-acc="revision" data-id="'+it.id+'">🔍 A revisión</button><button class="btn btn-ok" data-acc="cumplir" data-id="'+it.id+'">✓ Cumplido</button>';
+  else if(it.estado==='en-revision')acciones='<button class="btn btn-ok" data-acc="cumplir" data-id="'+it.id+'">✓ Se cumplió</button><button class="btn btn-volver" data-acc="volver" data-id="'+it.id+'">↩ Por hacer</button>';
+  else acciones='<button class="btn btn-volver" data-acc="reabrir" data-id="'+it.id+'">↩ Reabrir</button>';
+  return '<article class="item e-'+it.estado+(venc?' vencido':'')+'">'
+    +'<button class="editar" data-acc="editar" data-id="'+it.id+'" aria-label="Editar">✏️</button>'
+    +'<div class="titulo">'+esc(it.titulo)+'</div>'
+    +(it.detalle?'<div class="detalle">'+esc(it.detalle)+'</div>':'')
+    +'<div class="meta">'
+      +'<span class="tag t-estado '+it.estado+'">'+ESTADOS[it.estado]+'</span>'
+      +'<span class="tag t-pri '+it.prioridad+'">'+it.prioridad+'</span>'
+      +(it.fecha?'<span class="tag t-fecha'+(venc?' vencida':'')+'">'+(venc?'⚠️ venció ':'📅 ')+fechaCorta(it.fecha)+'</span>':'')
+    +'</div>'
+    +'<div class="acciones">'+acciones+'</div>'
+  +'</article>';
+}
+
+/* ---------- acciones sobre items ---------- */
+function porId(id){return estado.items.find(i=>i.id===id);}
+function cambiarEstado(id,nuevo){
+  const it=porId(id);if(!it)return;
+  const previo=it.estado;
+  it.estado=nuevo;it.actualizado=AHORA();
+  const quien=NOMBRES[it.lado];
+  if(nuevo==='cumplido')registrar('cumplido','✅ Se cumplió: «'+it.titulo+'» (pedía '+quien+')',true);
+  else if(nuevo==='en-revision')registrar('revision','🔍 A revisión: «'+it.titulo+'»',false);
+  else if(previo==='cumplido')registrar('otro','↩️ Se reabrió: «'+it.titulo+'»',false);
+  guardar();render();
+  if(nuevo==='cumplido')toast('✅ Marcado como cumplido');
+}
+document.addEventListener('click',e=>{
+  const btn=e.target.closest('[data-acc]');if(!btn)return;
+  const{acc,id}=btn.dataset;
+  if(acc==='cumplir')cambiarEstado(id,'cumplido');
+  else if(acc==='revision')cambiarEstado(id,'en-revision');
+  else if(acc==='volver'||acc==='reabrir')cambiarEstado(id,'por-hacer');
+  else if(acc==='editar')abrirModal(id);
+});
+
+/* ---------- modal ---------- */
+let editandoId=null,ladoSel='lr';
+function abrirModal(id){
+  editandoId=id||null;
+  const it=id?porId(id):null;
+  $('#modalTitulo').textContent=it?'Editar pendiente':'Nuevo pendiente';
+  $('#fTitulo').value=it?it.titulo:'';
+  $('#fDetalle').value=it?(it.detalle||''):'';
+  $('#fPrioridad').value=it?it.prioridad:'media';
+  $('#fFecha').value=it?(it.fecha||''):'';
+  ladoSel=it?it.lado:ladoSel;
+  pintarSeg();
+  $('#btnBorrar').style.display=it?'block':'none';
+  $('#velo').classList.add('abierto');
+  if(!it)setTimeout(()=>$('#fTitulo').focus(),80);
+}
+function cerrarModal(){$('#velo').classList.remove('abierto');}
+function pintarSeg(){document.querySelectorAll('#segLado button').forEach(b=>b.classList.toggle('sel',b.dataset.v===ladoSel));}
+document.querySelectorAll('#segLado button').forEach(b=>b.addEventListener('click',()=>{ladoSel=b.dataset.v;pintarSeg();}));
+$('#btnNuevo').addEventListener('click',()=>abrirModal(null));
+$('#btnCancelar').addEventListener('click',cerrarModal);
+$('#velo').addEventListener('click',e=>{if(e.target===e.currentTarget)cerrarModal();});
+$('#btnGuardar').addEventListener('click',()=>{
+  const titulo=$('#fTitulo').value.trim();
+  if(!titulo){toast('Escribe un título');$('#fTitulo').focus();return;}
+  const datos={titulo,detalle:$('#fDetalle').value.trim(),prioridad:$('#fPrioridad').value,fecha:$('#fFecha').value,lado:ladoSel};
+  if(editandoId){
+    const it=porId(editandoId);Object.assign(it,datos);it.actualizado=AHORA();
+    registrar('otro','✏️ Editado: «'+titulo+'»',false);
+  }else{
+    estado.items.unshift({id:uid(),...datos,estado:'por-hacer',creado:AHORA(),actualizado:AHORA()});
+    registrar('nuevo','➕ Nuevo pendiente de '+NOMBRES[ladoSel]+': «'+titulo+'»',false);
+  }
+  guardar();render();cerrarModal();toast(editandoId?'Guardado':'Pendiente creado');
+  editandoId=null;
+});
+$('#btnBorrar').addEventListener('click',()=>{
+  if(!editandoId)return;
+  const it=porId(editandoId);
+  if(!confirm('¿Borrar «'+it.titulo+'»? No se puede deshacer.'))return;
+  estado.items=estado.items.filter(i=>i.id!==editandoId);
+  registrar('otro','🗑️ Borrado: «'+it.titulo+'»',false);
+  guardar();render();cerrarModal();toast('Borrado');editandoId=null;
+});
+
+/* ---------- filtros ---------- */
+document.querySelectorAll('#chipsEstado .chip').forEach(ch=>ch.addEventListener('click',()=>{
+  document.querySelectorAll('#chipsEstado .chip').forEach(c=>c.classList.remove('activo'));
+  ch.classList.add('activo');filtro=ch.dataset.f;render();
+}));
+$('#buscar').addEventListener('input',e=>{busqueda=e.target.value;render();});
+
+/* ---------- panel actividad ---------- */
+function renderAct(){
+  const l=$('#listaAct');
+  l.innerHTML=estado.eventos.length?estado.eventos.map(ev=>'<div class="evento ev-'+esc(ev.tipo)+'">'+esc(ev.texto)+'<div class="cuando">'+cuandoTexto(ev.cuando)+'</div></div>').join(''):'<div class="vacio">Sin actividad todavía</div>';
+}
+$('#btnCampana').addEventListener('click',()=>{estado.noLeidos=0;guardar();render();renderAct();$('#panelAct').classList.add('abierto');});
+$('#btnCerrarAct').addEventListener('click',()=>$('#panelAct').classList.remove('abierto'));
+$('#btnLimpiarAct').addEventListener('click',()=>{if(!estado.eventos.length)return;if(!confirm('¿Vaciar el registro de actividad?'))return;estado.eventos=[];guardar();renderAct();});
+
+/* ---------- avisos del navegador ---------- */
+function pintarBtnNotif(){
+  const b=$('#btnNotif');
+  if(!('Notification'in window)){b.style.display='none';return;}
+  b.textContent=Notification.permission==='granted'?'🔔 Avisos activados':'🔕 Avisos del navegador';
+}
+$('#btnNotif').addEventListener('click',async()=>{
+  if(!('Notification'in window))return;
+  if(Notification.permission==='granted'){toast('Los avisos ya están activados');return;}
+  const r=await Notification.requestPermission();
+  pintarBtnNotif();
+  toast(r==='granted'?'🔔 Avisos activados':'Avisos no permitidos');
+});
+
+/* ---------- respaldo / restaurar / copiar ---------- */
+$('#btnExportar').addEventListener('click',()=>{
+  const blob=new Blob([JSON.stringify(estado,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='planificador-lr-rservas-'+hoyISO()+'.json';
+  a.click();URL.revokeObjectURL(a.href);
+  toast('Respaldo descargado');
+});
+$('#inpImportar').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  const lector=new FileReader();
+  lector.onload=()=>{
+    try{
+      const d=JSON.parse(lector.result);
+      if(!Array.isArray(d.items))throw 0;
+      if(!confirm('Esto reemplaza lo que hay en este navegador por el respaldo ('+d.items.length+' pendientes). ¿Seguir?'))return;
+      estado=d;estado.eventos=Array.isArray(d.eventos)?d.eventos:[];estado.noLeidos=0;
+      guardar();render();toast('Respaldo restaurado');
+    }catch(err){toast('⚠️ Ese archivo no es un respaldo válido');}
+  };
+  lector.readAsText(f);
+  e.target.value='';
+});
+$('#btnCopiar').addEventListener('click',async()=>{
+  const act=estado.items.filter(i=>i.estado!=='cumplido');
+  let txt='PLANIFICADOR LR ↔ RSERVASROMA — '+new Date().toLocaleDateString('es')+'\n';
+  for(const lado of['lr','rs']){
+    const del=act.filter(i=>i.lado===lado);
+    txt+='\n'+(lado==='lr'?'🧴 LR PRO LINE pide:':'📅 RSERVASROMA pide:')+'\n';
+    txt+=del.length?del.map(i=>'• ['+ESTADOS[i.estado]+'] '+i.titulo+(i.fecha?' (antes del '+fechaCorta(i.fecha)+')':'')).join('\n'):'• (nada pendiente)';
+    txt+='\n';
+  }
+  const ok=estado.items.filter(i=>i.estado==='cumplido').length;
+  if(ok)txt+='\n✅ Cumplidos: '+ok;
+  try{await navigator.clipboard.writeText(txt);toast('📋 Resumen copiado — listo para WhatsApp');}
+  catch(e){prompt('Copia el resumen:',txt);}
+});
+
+/* ---------- aviso de vencidos al abrir ---------- */
+const vencidos=estado.items.filter(vencida);
+if(vencidos.length)setTimeout(()=>toast('⚠️ '+vencidos.length+' pendiente'+(vencidos.length>1?'s':'')+' con fecha vencida'),600);
+
+pintarBtnNotif();
+guardar();
+render();
+})();
+</script>
+</body>
+</html>
