@@ -3,208 +3,225 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#FF1493">
-<title>Planificador LR ↔ RservasRoma</title>
+<meta name="theme-color" content="#18181b">
+<title>Planificador · LR Pro Line ↔ RservasRoma</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --roma-pink:#FF1493;
-    --roma-pink-light:#FF69B4;
-    --roma-pink-dark:#C71585;
-    --roma-pink-bg:rgba(255,20,147,.1);
-    --roma-black:#1A1A1A;
-    --roma-white:#FFFFFF;
-    --gray-100:#F8F8F8;
-    --gray-200:#F0F0F0;
-    --gray-400:#AAAAAA;
-    --gray-600:#666666;
-    --success:#22C55E;
-    --success-bg:rgba(34,197,94,.12);
-    --danger:#EF4444;
-    --danger-bg:rgba(239,68,68,.1);
-    --warning:#F59E0B;
-    --warning-bg:rgba(245,158,11,.12);
-    --info:#3B82F6;
-    --info-bg:rgba(59,130,246,.1);
+    --bg:#f7f7f8;
+    --card:#ffffff;
+    --borde:#e4e4e7;
+    --borde-fuerte:#d4d4d8;
+    --texto:#18181b;
+    --texto-2:#52525b;
+    --texto-3:#a1a1aa;
+    --primario:#18181b;
+    --verde:#15803d;
+    --verde-bg:#f0fdf4;
+    --azul:#1d4ed8;
+    --azul-bg:#eff6ff;
+    --ambar:#a16207;
+    --ambar-bg:#fefce8;
+    --rojo:#b91c1c;
+    --rojo-bg:#fef2f2;
+    --radio:10px;
   }
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html{scroll-behavior:smooth}
-  body{background:var(--gray-100);color:var(--roma-black);font-family:'Inter','SF Pro Display',-apple-system,sans-serif;min-height:100vh;padding-bottom:110px}
-  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
-  input,textarea,select{font-family:inherit;font-size:15px}
+  body{background:var(--bg);color:var(--texto);font-family:'Inter',-apple-system,'Segoe UI',sans-serif;min-height:100vh;padding-bottom:96px;font-size:14px;line-height:1.5}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;font-size:13px}
+  input,textarea,select{font-family:inherit;font-size:14px;color:var(--texto)}
+  ::placeholder{color:var(--texto-3)}
 
-  /* ---------- top bar ---------- */
-  .topbar{background:var(--roma-white);position:sticky;top:0;z-index:30;border-bottom:1px solid var(--gray-200)}
-  .topbar-in{max-width:920px;margin:0 auto;padding:14px 16px;display:flex;align-items:center;gap:12px}
-  .logo{width:40px;height:40px;border-radius:9999px;background:var(--roma-pink);display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;box-shadow:0 4px 12px rgba(255,20,147,.3)}
-  .topbar h1{font-size:17px;font-weight:800;letter-spacing:-.3px;line-height:1.15}
-  .topbar h1 span{color:var(--roma-pink)}
-  .estado-con{font-size:11px;font-weight:600;color:var(--gray-400);display:flex;align-items:center;gap:5px;margin-top:2px}
-  .punto{width:7px;height:7px;border-radius:50%;background:var(--gray-400);flex-shrink:0}
-  .punto.on{background:var(--success)}
-  .punto.off{background:var(--danger)}
-  .campana{position:relative;margin-left:auto;width:42px;height:42px;border-radius:9999px;background:var(--gray-100);display:flex;align-items:center;justify-content:center;font-size:19px}
-  .campana .badge{position:absolute;top:-2px;right:-2px;background:var(--roma-pink);color:#fff;font-size:10px;font-weight:700;min-width:17px;height:17px;border-radius:9999px;display:flex;align-items:center;justify-content:center;padding:0 4px;border:2px solid #fff}
+  /* ---------- pantalla de acceso ---------- */
+  .gate{position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
+  .gate.oculto{display:none}
+  .gate-caja{background:var(--card);border:1px solid var(--borde);border-radius:14px;padding:36px 28px;width:100%;max-width:360px;text-align:center}
+  .gate-marca{width:44px;height:44px;border-radius:10px;background:var(--primario);color:#fff;font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;margin:0 auto 18px}
+  .gate h1{font-size:17px;font-weight:700;letter-spacing:-.3px}
+  .gate p{color:var(--texto-2);font-size:13px;margin:6px 0 22px}
+  .gate input{width:100%;text-align:center;font-size:22px;letter-spacing:10px;font-weight:600;padding:13px;border:1px solid var(--borde-fuerte);border-radius:var(--radio);outline:none;background:var(--bg)}
+  .gate input:focus{border-color:var(--primario);background:#fff}
+  .gate .error{color:var(--rojo);font-size:12.5px;margin-top:10px;min-height:17px;font-weight:500}
+  .gate .entrar{width:100%;margin-top:14px;background:var(--primario);color:#fff;padding:13px;border-radius:var(--radio);font-size:14px;font-weight:600}
+  .gate .entrar:disabled{opacity:.5}
+  @keyframes sacudida{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+  .gate-caja.mal{animation:sacudida .3s}
 
-  .contenedor{max-width:920px;margin:0 auto;padding:16px}
+  /* ---------- barra superior ---------- */
+  .topbar{background:var(--card);border-bottom:1px solid var(--borde);position:sticky;top:0;z-index:30}
+  .topbar-in{max-width:900px;margin:0 auto;padding:13px 16px;display:flex;align-items:center;gap:12px}
+  .marca{width:34px;height:34px;border-radius:8px;background:var(--primario);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .topbar h1{font-size:14.5px;font-weight:700;letter-spacing:-.2px;line-height:1.2}
+  .estado-con{font-size:11.5px;color:var(--texto-3);display:flex;align-items:center;gap:5px;margin-top:1px}
+  .punto{width:6px;height:6px;border-radius:50%;background:var(--texto-3)}
+  .punto.on{background:var(--verde)}
+  .punto.off{background:var(--rojo)}
+  .campana{position:relative;margin-left:auto;width:36px;height:36px;border-radius:8px;border:1px solid var(--borde);display:flex;align-items:center;justify-content:center}
+  .campana svg{width:16px;height:16px;stroke:var(--texto-2)}
+  .campana .badge{position:absolute;top:-5px;right:-5px;background:var(--rojo);color:#fff;font-size:10px;font-weight:600;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+
+  .contenedor{max-width:900px;margin:0 auto;padding:16px}
 
   /* ---------- métricas ---------- */
-  .metricas{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
-  .metrica{background:var(--roma-white);border-radius:16px;padding:16px 12px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.06)}
-  .metrica b{display:block;font-size:30px;font-weight:700;letter-spacing:-1px;line-height:1.1}
-  .metrica span{font-size:12px;color:var(--gray-600);font-weight:500}
-  .m-pend b{color:var(--warning)}
-  .m-rev b{color:var(--info)}
-  .m-ok b{color:var(--success)}
+  .metricas{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+  .metrica{background:var(--card);border:1px solid var(--borde);border-radius:var(--radio);padding:14px}
+  .metrica b{display:block;font-size:24px;font-weight:700;letter-spacing:-.5px}
+  .metrica span{font-size:11px;color:var(--texto-2);font-weight:500;text-transform:uppercase;letter-spacing:.5px}
 
-  /* ---------- buscador + chips ---------- */
-  .buscador{position:relative;margin-bottom:12px}
-  .buscador input{width:100%;background:var(--roma-white);border:2px solid transparent;border-radius:9999px;padding:13px 18px 13px 44px;font-size:15px;outline:none;box-shadow:0 2px 8px rgba(0,0,0,.05)}
-  .buscador input:focus{border-color:var(--roma-pink)}
-  .buscador .lupa{position:absolute;left:17px;top:50%;transform:translateY(-50%);font-size:15px;opacity:.45}
-  .chips{display:flex;gap:8px;margin-bottom:20px;overflow-x:auto;padding-bottom:2px}
-  .chip{padding:9px 18px;border-radius:9999px;font-size:13px;font-weight:600;background:var(--roma-white);color:var(--gray-600);white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.05)}
-  .chip.activo{background:var(--roma-pink);color:#fff;box-shadow:0 4px 12px rgba(255,20,147,.35)}
+  /* ---------- buscador + filtros ---------- */
+  .controles{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+  .controles input{flex:1;min-width:150px;background:var(--card);border:1px solid var(--borde);border-radius:var(--radio);padding:10px 13px;outline:none}
+  .controles input:focus{border-color:var(--borde-fuerte)}
+  .chips{display:flex;gap:6px}
+  .chip{padding:9px 14px;border-radius:var(--radio);font-size:13px;font-weight:500;background:var(--card);border:1px solid var(--borde);color:var(--texto-2)}
+  .chip.activo{background:var(--primario);border-color:var(--primario);color:#fff}
 
   /* ---------- lanes ---------- */
   .lanes{display:grid;grid-template-columns:1fr 1fr;gap:16px}
   @media(max-width:740px){.lanes{grid-template-columns:1fr}}
-  .lane-cab{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-  .lane-ico{width:34px;height:34px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:16px}
-  .lane-lr .lane-ico{background:var(--roma-pink-bg)}
-  .lane-rs .lane-ico{background:var(--info-bg)}
-  .lane-cab h2{font-size:15px;font-weight:700;letter-spacing:-.2px;flex:1;line-height:1.2}
-  .lane-cab small{display:block;font-size:11px;font-weight:500;color:var(--gray-400);margin-top:1px}
-  .lane-cab .cnt{background:var(--roma-pink-bg);color:var(--roma-pink);font-size:12px;font-weight:700;padding:4px 11px;border-radius:9999px}
+  .lane-cab{display:flex;align-items:baseline;gap:8px;margin-bottom:10px;padding:0 2px}
+  .lane-cab h2{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--texto-2)}
+  .lane-cab small{font-size:11.5px;color:var(--texto-3);font-weight:400;flex:1}
+  .lane-cab .cnt{font-size:11.5px;font-weight:600;color:var(--texto-2);background:var(--card);border:1px solid var(--borde);padding:1px 8px;border-radius:999px}
 
   /* ---------- tarjetas ---------- */
-  .item{background:var(--roma-white);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.06);position:relative;border-left:4px solid transparent}
-  .item.p-alta{border-left-color:var(--danger)}
-  .item.p-media{border-left-color:var(--warning)}
-  .item.p-baja{border-left-color:var(--gray-200)}
-  .item.e-cumplido{opacity:.65;border-left-color:var(--success)}
-  .item .titulo{font-size:15px;font-weight:700;line-height:1.35;letter-spacing:-.2px;padding-right:30px}
-  .item.e-cumplido .titulo{text-decoration:line-through;text-decoration-color:var(--success);text-decoration-thickness:2px}
-  .item .detalle{font-size:13px;color:var(--gray-600);margin-top:6px;line-height:1.5;white-space:pre-wrap}
-  .item .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-  .tag{font-size:11px;font-weight:600;padding:4px 10px;border-radius:9999px}
-  .t-estado.por-hacer{background:var(--warning-bg);color:var(--warning)}
-  .t-estado.en-revision{background:var(--info-bg);color:var(--info)}
-  .t-estado.cumplido{background:var(--success-bg);color:var(--success)}
-  .t-fecha{background:var(--gray-100);color:var(--gray-600)}
-  .t-fecha.vencida{background:var(--danger-bg);color:var(--danger)}
-  .item .acciones{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-  .btn{padding:10px 18px;border-radius:9999px;font-size:13px;font-weight:700;transition:transform .06s}
-  .btn:active{transform:scale(.95)}
-  .btn-rev{background:var(--info-bg);color:var(--info)}
-  .btn-ok{background:var(--roma-pink);color:#fff;box-shadow:0 4px 10px rgba(255,20,147,.3)}
-  .btn-volver{background:var(--gray-100);color:var(--gray-600)}
-  .item .editar{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:9999px;background:var(--gray-100);display:flex;align-items:center;justify-content:center;font-size:13px}
+  .item{background:var(--card);border:1px solid var(--borde);border-radius:var(--radio);padding:14px;margin-bottom:10px;position:relative}
+  .item.e-cumplido{background:var(--bg)}
+  .item.e-cumplido .titulo{color:var(--texto-3);text-decoration:line-through}
+  .item .titulo{font-size:14px;font-weight:600;line-height:1.4;padding-right:30px;letter-spacing:-.1px}
+  .item .detalle{font-size:13px;color:var(--texto-2);margin-top:5px;line-height:1.55;white-space:pre-wrap}
+  .item .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center}
+  .tag{font-size:11px;font-weight:600;padding:3px 9px;border-radius:6px;border:1px solid transparent}
+  .t-estado.por-hacer{background:var(--ambar-bg);color:var(--ambar);border-color:#f5ecc8}
+  .t-estado.en-revision{background:var(--azul-bg);color:var(--azul);border-color:#dbe7fd}
+  .t-estado.cumplido{background:var(--verde-bg);color:var(--verde);border-color:#d7f0e0}
+  .t-pri{background:var(--bg);color:var(--texto-2);border-color:var(--borde)}
+  .t-pri.alta{background:var(--rojo-bg);color:var(--rojo);border-color:#f8dcdc}
+  .t-fecha{background:var(--bg);color:var(--texto-2);border-color:var(--borde)}
+  .t-fecha.vencida{background:var(--rojo-bg);color:var(--rojo);border-color:#f8dcdc;font-weight:700}
+  .item .acciones{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}
+  .btn{padding:8px 14px;border-radius:8px;font-size:12.5px;font-weight:600;border:1px solid var(--borde);background:var(--card);color:var(--texto-2);transition:background .1s}
+  .btn:active{background:var(--bg)}
+  .btn-ok{background:var(--primario);border-color:var(--primario);color:#fff}
+  .item .editar{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;color:var(--texto-3)}
+  .item .editar:hover{background:var(--bg)}
+  .item .editar svg{width:13px;height:13px;stroke:currentColor}
 
-  .vacio{text-align:center;padding:28px 16px;color:var(--gray-400);font-size:13px;background:var(--roma-white);border-radius:16px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
-  .vacio .pata{font-size:30px;display:block;margin-bottom:6px}
+  .vacio{text-align:center;padding:26px 16px;color:var(--texto-3);font-size:13px;background:var(--card);border:1px dashed var(--borde-fuerte);border-radius:var(--radio);margin-bottom:10px}
+  .aviso-carga{text-align:center;padding:48px 16px;color:var(--texto-3);font-size:13.5px}
 
-  /* ---------- cargando / error ---------- */
-  .aviso-carga{text-align:center;padding:40px 16px;color:var(--gray-400);font-size:14px}
-  .aviso-carga .pata{font-size:40px;display:block;margin-bottom:10px;animation:latido 1.2s ease-in-out infinite}
-  @keyframes latido{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
-
-  /* ---------- herramientas pie ---------- */
+  /* ---------- pie ---------- */
   .herr{display:flex;gap:8px;margin-top:24px;flex-wrap:wrap;justify-content:center}
-  .herr button{font-size:12.5px;font-weight:600;color:var(--gray-600);background:var(--roma-white);padding:10px 16px;border-radius:9999px;box-shadow:0 2px 6px rgba(0,0,0,.05)}
-  .nota-pie{text-align:center;font-size:11px;color:var(--gray-400);margin-top:14px;line-height:1.6;padding:0 20px}
+  .herr button{font-size:12.5px;font-weight:500;color:var(--texto-2);background:var(--card);border:1px solid var(--borde);padding:9px 14px;border-radius:var(--radio)}
+  .nota-pie{text-align:center;font-size:11.5px;color:var(--texto-3);margin-top:14px;line-height:1.6;padding:0 20px}
 
-  /* ---------- FAB ---------- */
-  .fab{position:fixed;bottom:24px;right:20px;height:56px;padding:0 22px;border-radius:9999px;background:var(--roma-pink);color:#fff;font-size:15px;font-weight:700;box-shadow:0 8px 20px rgba(255,20,147,.45);z-index:25;display:flex;align-items:center;gap:8px}
-  .fab span{font-size:22px;font-weight:400;line-height:1}
+  /* ---------- botón nuevo ---------- */
+  .fab{position:fixed;bottom:22px;right:18px;height:46px;padding:0 18px;border-radius:10px;background:var(--primario);color:#fff;font-size:13.5px;font-weight:600;box-shadow:0 4px 14px rgba(24,24,27,.3);z-index:25;display:flex;align-items:center;gap:7px}
+  .fab span{font-size:18px;font-weight:400;line-height:1;margin-top:-1px}
 
   /* ---------- modal ---------- */
-  .velo{position:fixed;inset:0;background:rgba(26,26,26,.5);z-index:40;display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(2px)}
+  .velo{position:fixed;inset:0;background:rgba(24,24,27,.45);z-index:40;display:none;align-items:flex-end;justify-content:center}
   .velo.abierto{display:flex}
   @media(min-width:600px){.velo{align-items:center}}
-  .modal{background:var(--roma-white);border-radius:20px 20px 0 0;width:100%;max-width:540px;max-height:92vh;overflow-y:auto;padding:22px 20px 28px}
-  @media(min-width:600px){.modal{border-radius:20px}}
-  .modal h3{font-size:20px;font-weight:800;letter-spacing:-.4px;margin-bottom:16px}
-  .campo{margin-bottom:14px}
-  .campo label{display:block;font-size:12px;font-weight:600;color:var(--gray-600);margin-bottom:6px}
-  .campo input[type=text],.campo input[type=date],.campo textarea,.campo select{width:100%;background:var(--gray-100);border:2px solid transparent;border-radius:12px;padding:14px 16px;outline:none;appearance:none}
-  .campo input:focus,.campo textarea:focus,.campo select:focus{border-color:var(--roma-pink);background:#fff}
-  .campo textarea{min-height:88px;resize:vertical}
+  .modal{background:var(--card);border-radius:14px 14px 0 0;width:100%;max-width:520px;max-height:92vh;overflow-y:auto;padding:22px 20px 28px}
+  @media(min-width:600px){.modal{border-radius:14px}}
+  .modal h3{font-size:16px;font-weight:700;letter-spacing:-.2px;margin-bottom:16px}
+  .campo{margin-bottom:13px}
+  .campo label{display:block;font-size:11.5px;font-weight:600;color:var(--texto-2);margin-bottom:5px;text-transform:uppercase;letter-spacing:.4px}
+  .campo input[type=text],.campo input[type=date],.campo textarea,.campo select{width:100%;background:var(--bg);border:1px solid var(--borde);border-radius:var(--radio);padding:11px 13px;outline:none;appearance:none}
+  .campo input:focus,.campo textarea:focus,.campo select:focus{border-color:var(--borde-fuerte);background:#fff}
+  .campo textarea{min-height:86px;resize:vertical}
   .fila2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .seg{display:flex;gap:8px}
-  .seg button{flex:1;padding:12px 6px;border-radius:12px;background:var(--gray-100);font-size:13px;font-weight:600;color:var(--gray-600);border:2px solid transparent}
-  .seg button.sel{background:var(--roma-pink-bg);border-color:var(--roma-pink);color:var(--roma-pink)}
+  .seg button{flex:1;padding:11px 6px;border-radius:var(--radio);background:var(--bg);font-size:13px;font-weight:600;color:var(--texto-2);border:1px solid var(--borde)}
+  .seg button.sel{background:#fff;border-color:var(--primario);color:var(--texto);box-shadow:inset 0 0 0 1px var(--primario)}
   .modal .pie{display:flex;gap:10px;margin-top:18px}
-  .btn-guardar{flex:1;background:var(--roma-pink);color:#fff;padding:15px;border-radius:9999px;font-size:16px;font-weight:700;box-shadow:0 6px 16px rgba(255,20,147,.35)}
-  .btn-guardar:disabled{opacity:.6}
-  .btn-cancelar{padding:15px 18px;border-radius:9999px;background:var(--gray-100);color:var(--gray-600);font-weight:600}
-  .btn-borrar{padding:15px 18px;border-radius:9999px;background:var(--danger-bg);color:var(--danger);font-weight:700}
+  .btn-guardar{flex:1;background:var(--primario);color:#fff;padding:13px;border-radius:var(--radio);font-size:14px;font-weight:600}
+  .btn-guardar:disabled{opacity:.5}
+  .btn-cancelar{padding:13px 16px;border-radius:var(--radio);background:var(--card);border:1px solid var(--borde);color:var(--texto-2);font-weight:500}
+  .btn-borrar{padding:13px 16px;border-radius:var(--radio);background:var(--card);border:1px solid #f1c8c8;color:var(--rojo);font-weight:600}
 
   /* ---------- panel actividad ---------- */
-  .panel-act{position:fixed;inset:0;background:var(--gray-100);z-index:50;display:none;flex-direction:column}
+  .panel-act{position:fixed;inset:0;background:var(--bg);z-index:50;display:none;flex-direction:column}
   .panel-act.abierto{display:flex}
-  .panel-act .cab{background:var(--roma-white);border-bottom:1px solid var(--gray-200);padding:14px 16px;display:flex;align-items:center;gap:12px}
-  .panel-act .cab h2{font-size:17px;font-weight:800;flex:1;letter-spacing:-.3px}
-  .panel-act .cab .cerrar{width:38px;height:38px;border-radius:9999px;background:var(--gray-100);font-size:16px;display:flex;align-items:center;justify-content:center}
+  .panel-act .cab{background:var(--card);border-bottom:1px solid var(--borde);padding:13px 16px;display:flex;align-items:center;gap:12px}
+  .panel-act .cab h2{font-size:15px;font-weight:700;flex:1}
+  .panel-act .cab .limpiar{font-size:12.5px;font-weight:600;color:var(--texto-2);border:1px solid var(--borde);padding:7px 12px;border-radius:8px}
+  .panel-act .cab .cerrar{width:34px;height:34px;border-radius:8px;border:1px solid var(--borde);font-size:14px;display:flex;align-items:center;justify-content:center;color:var(--texto-2)}
   .panel-act .lista{flex:1;overflow-y:auto;padding:16px;max-width:620px;margin:0 auto;width:100%}
-  .evento{background:var(--roma-white);border-radius:16px;padding:14px 16px;margin-bottom:10px;font-size:13.5px;line-height:1.5;box-shadow:0 2px 8px rgba(0,0,0,.05);border-left:4px solid var(--gray-200)}
-  .evento .cuando{font-size:11px;color:var(--gray-400);margin-top:5px;font-weight:500}
-  .evento.ev-cumplido{border-left-color:var(--success)}
-  .evento.ev-revision{border-left-color:var(--info)}
-  .evento.ev-nuevo{border-left-color:var(--roma-pink)}
+  .evento{background:var(--card);border:1px solid var(--borde);border-radius:var(--radio);padding:12px 14px;margin-bottom:8px;font-size:13px;line-height:1.5;display:flex;gap:10px}
+  .evento .marca-ev{width:7px;height:7px;border-radius:50%;background:var(--texto-3);flex-shrink:0;margin-top:6px}
+  .evento.ev-cumplido .marca-ev{background:var(--verde)}
+  .evento.ev-revision .marca-ev{background:var(--azul)}
+  .evento.ev-nuevo .marca-ev{background:var(--primario)}
+  .evento .cuando{font-size:11px;color:var(--texto-3);margin-top:3px}
 
-  .toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--roma-black);color:#fff;padding:12px 20px;border-radius:9999px;font-size:13.5px;font-weight:600;opacity:0;transition:all .25s;z-index:60;pointer-events:none;max-width:90vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%) translateY(14px);background:var(--primario);color:#fff;padding:11px 18px;border-radius:var(--radio);font-size:13px;font-weight:500;opacity:0;transition:all .22s;z-index:60;pointer-events:none;max-width:90vw;text-align:center;box-shadow:0 6px 20px rgba(24,24,27,.3)}
   .toast.ver{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
 </head>
 <body>
 
-<div class="topbar">
-  <div class="topbar-in">
-    <div class="logo">🐾</div>
-    <div>
-      <h1>Planificador <span>LR ↔ Rservas</span></h1>
-      <div class="estado-con"><span class="punto" id="punto"></span><span id="txtCon">Conectando…</span></div>
-    </div>
-    <button class="campana" id="btnCampana" aria-label="Actividad">🔔<span class="badge" id="badgeAct" style="display:none">0</span></button>
+<!-- Pantalla de acceso -->
+<div class="gate" id="gate">
+  <div class="gate-caja" id="gateCaja">
+    <div class="gate-marca">P</div>
+    <h1>Planificador</h1>
+    <p>LR Pro Line ↔ RservasRoma<br>Introduce el código de acceso</p>
+    <input type="password" id="gatePin" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="····">
+    <div class="error" id="gateError"></div>
+    <button class="entrar" id="gateEntrar">Entrar</button>
   </div>
 </div>
 
-<div class="contenedor">
+<div class="topbar" id="appTop" style="display:none">
+  <div class="topbar-in">
+    <div class="marca">P</div>
+    <div>
+      <h1>Planificador LR · RservasRoma</h1>
+      <div class="estado-con"><span class="punto" id="punto"></span><span id="txtCon">Conectando…</span></div>
+    </div>
+    <button class="campana" id="btnCampana" aria-label="Actividad">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+      <span class="badge" id="badgeAct" style="display:none">0</span>
+    </button>
+  </div>
+</div>
+
+<div class="contenedor" id="appCuerpo" style="display:none">
 
   <div class="metricas">
-    <div class="metrica m-pend"><b id="stPend">–</b><span>Por hacer</span></div>
-    <div class="metrica m-rev"><b id="stRev">–</b><span>En revisión</span></div>
-    <div class="metrica m-ok"><b id="stOk">–</b><span>Cumplidos</span></div>
+    <div class="metrica"><b id="stPend">–</b><span>Por hacer</span></div>
+    <div class="metrica"><b id="stRev">–</b><span>En revisión</span></div>
+    <div class="metrica"><b id="stOk">–</b><span>Cumplidos</span></div>
   </div>
 
-  <div class="buscador">
-    <span class="lupa">🔍</span>
-    <input type="search" id="buscar" placeholder="Buscar pendiente…">
-  </div>
-  <div class="chips" id="chipsEstado">
-    <button class="chip activo" data-f="activos">Activos</button>
-    <button class="chip" data-f="todos">Todos</button>
-    <button class="chip" data-f="cumplido">Cumplidos</button>
+  <div class="controles">
+    <input type="search" id="buscar" placeholder="Buscar pendiente">
+    <div class="chips" id="chipsEstado">
+      <button class="chip activo" data-f="activos">Activos</button>
+      <button class="chip" data-f="todos">Todos</button>
+      <button class="chip" data-f="cumplido">Cumplidos</button>
+    </div>
   </div>
 
-  <div id="zonaCarga" class="aviso-carga"><span class="pata">🐾</span>Cargando pendientes…</div>
+  <div id="zonaCarga" class="aviso-carga">Cargando pendientes…</div>
 
   <div class="lanes" id="lanes" style="display:none">
-    <section class="lane-lr">
+    <section>
       <div class="lane-cab">
-        <div class="lane-ico">🧴</div>
-        <h2>LR Pro Line pide<small>necesita esto de RservasRoma</small></h2>
+        <h2>LR Pro Line pide</h2>
+        <small>a RservasRoma</small>
         <span class="cnt" id="cntLR">0</span>
       </div>
       <div id="laneLR"></div>
     </section>
-    <section class="lane-rs">
+    <section>
       <div class="lane-cab">
-        <div class="lane-ico">📅</div>
-        <h2>RservasRoma pide<small>necesita esto de LR Pro Line</small></h2>
+        <h2>RservasRoma pide</h2>
+        <small>a LR Pro Line</small>
         <span class="cnt" id="cntRS">0</span>
       </div>
       <div id="laneRS"></div>
@@ -212,23 +229,24 @@
   </div>
 
   <div class="herr">
-    <button id="btnCopiar">📋 Copiar resumen</button>
-    <button id="btnNotif">🔕 Avisos</button>
+    <button id="btnCopiar">Copiar resumen</button>
+    <button id="btnNotif">Activar avisos</button>
+    <button id="btnSalir">Cerrar sesión</button>
   </div>
-  <div class="nota-pie">Sincronizado en la nube: lo que marques aquí se ve al instante en el teléfono y en el PC.</div>
+  <div class="nota-pie">Sincronizado en la nube: lo que marques aquí se ve al instante en los demás aparatos.</div>
 </div>
 
-<button class="fab" id="btnNuevo"><span>+</span> Pendiente</button>
+<button class="fab" id="btnNuevo" style="display:none"><span>+</span> Nuevo</button>
 
 <!-- Modal crear/editar -->
 <div class="velo" id="velo">
   <div class="modal">
     <h3 id="modalTitulo">Nuevo pendiente</h3>
     <div class="campo">
-      <label>¿Quién lo pide?</label>
+      <label>Quién lo pide</label>
       <div class="seg" id="segLado">
-        <button data-v="lr">🧴 LR Pro Line</button>
-        <button data-v="rs">📅 RservasRoma</button>
+        <button data-v="lr">LR Pro Line</button>
+        <button data-v="rs">RservasRoma</button>
       </div>
     </div>
     <div class="campo">
@@ -237,19 +255,19 @@
     </div>
     <div class="campo">
       <label>Detalle (opcional)</label>
-      <textarea id="fDetalle" maxlength="2000" placeholder="Contexto, pasos, con quién…"></textarea>
+      <textarea id="fDetalle" maxlength="2000" placeholder="Contexto, pasos, con quién"></textarea>
     </div>
     <div class="fila2">
       <div class="campo">
         <label>Prioridad</label>
         <select id="fPrioridad">
-          <option value="alta">🔴 Alta</option>
-          <option value="media" selected>🟡 Media</option>
-          <option value="baja">⚪ Baja</option>
+          <option value="alta">Alta</option>
+          <option value="media" selected>Media</option>
+          <option value="baja">Baja</option>
         </select>
       </div>
       <div class="campo">
-        <label>Fecha límite (opcional)</label>
+        <label>Fecha límite</label>
         <input type="date" id="fFecha">
       </div>
     </div>
@@ -264,8 +282,8 @@
 <!-- Panel actividad -->
 <div class="panel-act" id="panelAct">
   <div class="cab">
-    <h2>🔔 Actividad</h2>
-    <button id="btnLimpiarAct" style="font-size:13px;font-weight:700;color:var(--roma-pink)">Limpiar</button>
+    <h2>Actividad</h2>
+    <button class="limpiar" id="btnLimpiarAct">Limpiar</button>
     <button class="cerrar" id="btnCerrarAct">✕</button>
   </div>
   <div class="lista" id="listaAct"></div>
@@ -277,18 +295,21 @@
 <script>
 (function(){
 'use strict';
-/* La clave publicable de Supabase está hecha para usarse en el navegador;
-   el acceso real lo controlan las políticas RLS de las dos tablas del planificador. */
+/* La clave publicable de Supabase está hecha para usarse en el navegador.
+   El acceso lo controlan las políticas RLS: escribir exige el PIN correcto
+   (header x-pin verificado en la base de datos). */
 var SB_URL='https://nfsmmljbeadolouhfnak.supabase.co';
 var SB_KEY='sb_publishable_-0-kcPixW_wQoIiafNv8Ww_Rv_tVYiF';
-var db=window.supabase.createClient(SB_URL,SB_KEY);
 
 var CACHE='planificador-lr-rservas-v2';
 var VISTO='planificador-visto-v2';
-var items=[],eventos=[],conectado=false,cargado=false;
+var PIN_GUARDADO='planificador-pin-v1';
+
+var db=null,items=[],eventos=[],cargado=false;
 var filtro='activos',busqueda='';
 var NOMBRES={lr:'LR Pro Line',rs:'RservasRoma'};
-var ESTADOS={'por-hacer':'Por hacer','en-revision':'En revisión','cumplido':'Cumplido ✓'};
+var ESTADOS={'por-hacer':'Por hacer','en-revision':'En revisión','cumplido':'Cumplido'};
+var PRIORIDADES={alta:'Alta',media:'Media',baja:'Baja'};
 
 function $(s){return document.querySelector(s);}
 function esc(t){var d=document.createElement('div');d.textContent=t==null?'':String(t);return d.innerHTML;}
@@ -297,15 +318,72 @@ function hoyISO(){var h=new Date();return h.getFullYear()+'-'+String(h.getMonth(
 function fechaCorta(iso){if(!iso)return'';var p=iso.split('-');var meses=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];return(+p[2])+' '+meses[(+p[1])-1]+(p[0]!=String(new Date().getFullYear())?' '+p[0]:'');}
 function vencida(it){return it.fecha&&it.estado!=='cumplido'&&it.fecha<hoyISO();}
 function cuandoTexto(iso){
-  var ts=new Date(iso).getTime(),dif=Date.now()-ts,min=Math.floor(dif/60000);
+  var ts=new Date(iso).getTime(),min=Math.floor((Date.now()-ts)/60000);
   if(min<1)return'ahora mismo';
   if(min<60)return'hace '+min+' min';
   var h=Math.floor(min/60);if(h<24)return'hace '+h+' h';
   var d=new Date(ts);return d.toLocaleDateString('es',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'});
 }
-function setCon(ok,txt){conectado=ok;var p=$('#punto');p.className='punto '+(ok?'on':'off');$('#txtCon').textContent=txt;}
+function setCon(ok,txt){var p=$('#punto');p.className='punto '+(ok?'on':'off');$('#txtCon').textContent=txt;}
 
-/* ---------- carga inicial ---------- */
+/* ================= ACCESO ================= */
+var dbLibre=window.supabase.createClient(SB_URL,SB_KEY);
+var intentos=0;
+
+async function validarPin(pin){
+  var r=await dbLibre.rpc('planificador_verificar_pin',{p_pin:pin});
+  if(r.error)throw r.error;
+  return r.data===true;
+}
+function entrarApp(pin){
+  db=window.supabase.createClient(SB_URL,SB_KEY,{global:{headers:{'x-pin':pin}}});
+  try{localStorage.setItem(PIN_GUARDADO,pin);}catch(e){}
+  $('#gate').classList.add('oculto');
+  $('#appTop').style.display='';
+  $('#appCuerpo').style.display='';
+  $('#btnNuevo').style.display='flex';
+  iniciar();
+}
+async function intentarEntrar(){
+  var pin=$('#gatePin').value.trim();
+  var err=$('#gateError'),caja=$('#gateCaja'),btn=$('#gateEntrar');
+  if(!pin){err.textContent='Escribe el código';return;}
+  btn.disabled=true;err.textContent='';
+  try{
+    if(await validarPin(pin)){entrarApp(pin);}
+    else{
+      intentos++;
+      err.textContent='Código incorrecto';
+      caja.classList.remove('mal');void caja.offsetWidth;caja.classList.add('mal');
+      $('#gatePin').value='';$('#gatePin').focus();
+      if(intentos>=3){btn.disabled=true;err.textContent='Demasiados intentos, espera 30 segundos';setTimeout(function(){btn.disabled=false;intentos=0;err.textContent='';},30000);btn.disabled=true;return;}
+    }
+  }catch(e){err.textContent='Sin conexión, inténtalo de nuevo';}
+  if(intentos<3)btn.disabled=false;
+}
+$('#gateEntrar').addEventListener('click',intentarEntrar);
+$('#gatePin').addEventListener('keydown',function(e){if(e.key==='Enter')intentarEntrar();});
+
+(async function(){
+  var guardado=null;
+  try{guardado=localStorage.getItem(PIN_GUARDADO);}catch(e){}
+  if(guardado){
+    try{if(await validarPin(guardado)){entrarApp(guardado);return;}}catch(e){
+      /* sin conexión: deja entrar con el PIN guardado y la copia local */
+      entrarApp(guardado);return;
+    }
+    try{localStorage.removeItem(PIN_GUARDADO);}catch(e){}
+  }
+  $('#gatePin').focus();
+})();
+
+$('#btnSalir')&&$('#btnSalir').addEventListener('click',function(){
+  if(!confirm('¿Cerrar sesión en este aparato? Te pedirá el código al volver.'))return;
+  try{localStorage.removeItem(PIN_GUARDADO);}catch(e){}
+  location.reload();
+});
+
+/* ================= APP ================= */
 function cachear(){try{localStorage.setItem(CACHE,JSON.stringify({items:items,eventos:eventos}));}catch(e){}}
 function desdeCache(){try{var d=JSON.parse(localStorage.getItem(CACHE));if(d&&Array.isArray(d.items)){items=d.items;eventos=d.eventos||[];return true;}}catch(e){}return false;}
 
@@ -318,41 +396,45 @@ async function cargar(){
     setCon(true,'En línea · sincronizado');
     cachear();render();
   }catch(e){
-    if(desdeCache()){cargado=true;setCon(false,'Sin conexión · copia local');render();toast('⚠️ Sin conexión: mostrando la última copia');}
-    else{setCon(false,'Sin conexión');$('#zonaCarga').innerHTML='<span class="pata">🐾</span>No se pudo conectar.<br>Revisa tu internet y recarga la página.';}
+    if(desdeCache()){cargado=true;setCon(false,'Sin conexión · copia local');render();toast('Sin conexión: mostrando la última copia');}
+    else{setCon(false,'Sin conexión');$('#zonaCarga').textContent='No se pudo conectar. Revisa tu internet y recarga la página.';}
   }
 }
 
-/* ---------- tiempo real ---------- */
-var canal=db.channel('planificador')
-  .on('postgres_changes',{event:'*',schema:'public',table:'planificador_items'},function(p){
-    if(p.eventType==='INSERT'){if(!items.some(function(i){return i.id===p.new.id;}))items.push(p.new);}
-    else if(p.eventType==='UPDATE'){items=items.map(function(i){return i.id===p.new.id?p.new:i;});}
-    else if(p.eventType==='DELETE'){items=items.filter(function(i){return i.id!==p.old.id;});}
-    cachear();render();
-  })
-  .on('postgres_changes',{event:'INSERT',schema:'public',table:'planificador_eventos'},function(p){
-    if(eventos.some(function(e){return e.id===p.new.id;}))return;
-    eventos.unshift(p.new);
-    cachear();render();renderAct();
-    if(!p.new._mio&&document.visibilityState!=='visible'&&'Notification'in window&&Notification.permission==='granted'){
-      try{new Notification('Planificador LR ↔ RservasRoma',{body:p.new.texto});}catch(e){}
-    }
-  })
-  .subscribe(function(st){
-    if(st==='SUBSCRIBED')setCon(true,'En línea · sincronizado');
-    else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')setCon(false,'Reconectando…');
+function iniciar(){
+  db.channel('planificador')
+    .on('postgres_changes',{event:'*',schema:'public',table:'planificador_items'},function(p){
+      if(p.eventType==='INSERT'){if(!items.some(function(i){return i.id===p.new.id;}))items.push(p.new);}
+      else if(p.eventType==='UPDATE'){items=items.map(function(i){return i.id===p.new.id?p.new:i;});}
+      else if(p.eventType==='DELETE'){items=items.filter(function(i){return i.id!==p.old.id;});}
+      cachear();render();
+    })
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'planificador_eventos'},function(p){
+      if(eventos.some(function(e){return e.id===p.new.id;}))return;
+      eventos.unshift(p.new);
+      cachear();render();renderAct();
+      if(document.visibilityState!=='visible'&&'Notification'in window&&Notification.permission==='granted'){
+        try{new Notification('Planificador LR · RservasRoma',{body:p.new.texto});}catch(e){}
+      }
+    })
+    .subscribe(function(st){
+      if(st==='SUBSCRIBED')setCon(true,'En línea · sincronizado');
+      else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')setCon(false,'Reconectando…');
+    });
+  pintarBtnNotif();
+  cargar().then(function(){
+    var v=items.filter(vencida);
+    if(v.length)setTimeout(function(){toast(v.length+' pendiente'+(v.length>1?'s':'')+' con fecha vencida');},700);
   });
+}
 
-/* ---------- registro de eventos ---------- */
 async function registrar(tipo,texto){
-  var ev={tipo:tipo,texto:texto,cuando:new Date().toISOString(),id:'tmp'+Math.random(),_mio:true};
+  var ev={tipo:tipo,texto:texto,cuando:new Date().toISOString(),id:'tmp'+Math.random()};
   eventos.unshift(ev);render();renderAct();
   var r=await db.from('planificador_eventos').insert({tipo:tipo,texto:texto}).select().single();
   if(!r.error){ev.id=r.data.id;ev.cuando=r.data.cuando;cachear();}
 }
 
-/* ---------- no leídos ---------- */
 function ultimoVisto(){return localStorage.getItem(VISTO)||'1970-01-01';}
 function marcarVisto(){try{localStorage.setItem(VISTO,new Date().toISOString());}catch(e){}}
 function noLeidos(){var v=ultimoVisto();return eventos.filter(function(e){return e.cuando>v;}).length;}
@@ -376,7 +458,7 @@ function render(){
   ['lr','rs'].forEach(function(lado){
     var cont=$(lado==='lr'?'#laneLR':'#laneRS');
     var del=visibles.filter(function(i){return i.lado===lado;});
-    cont.innerHTML=del.length?del.map(plantilla).join(''):'<div class="vacio"><span class="pata">🐾</span>Nada por aquí</div>';
+    cont.innerHTML=del.length?del.map(plantilla).join(''):'<div class="vacio">Nada pendiente</div>';
   });
   $('#cntLR').textContent=items.filter(function(i){return i.lado==='lr'&&i.estado!=='cumplido';}).length;
   $('#cntRS').textContent=items.filter(function(i){return i.lado==='rs'&&i.estado!=='cumplido';}).length;
@@ -386,18 +468,20 @@ function render(){
   var n=noLeidos(),b=$('#badgeAct');
   if(n>0){b.style.display='flex';b.textContent=n>99?'99+':n;}else b.style.display='none';
 }
+var LAPIZ='<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>';
 function plantilla(it){
   var venc=vencida(it),acc='';
-  if(it.estado==='por-hacer')acc='<button class="btn btn-rev" data-acc="revision" data-id="'+it.id+'">🔍 A revisión</button><button class="btn btn-ok" data-acc="cumplir" data-id="'+it.id+'">✓ Cumplido</button>';
-  else if(it.estado==='en-revision')acc='<button class="btn btn-ok" data-acc="cumplir" data-id="'+it.id+'">✓ Se cumplió</button><button class="btn btn-volver" data-acc="volver" data-id="'+it.id+'">↩ Por hacer</button>';
-  else acc='<button class="btn btn-volver" data-acc="reabrir" data-id="'+it.id+'">↩ Reabrir</button>';
-  return '<article class="item p-'+it.prioridad+' e-'+it.estado+'">'
-    +'<button class="editar" data-acc="editar" data-id="'+it.id+'" aria-label="Editar">✏️</button>'
+  if(it.estado==='por-hacer')acc='<button class="btn" data-acc="revision" data-id="'+it.id+'">A revisión</button><button class="btn btn-ok" data-acc="cumplir" data-id="'+it.id+'">Marcar cumplido</button>';
+  else if(it.estado==='en-revision')acc='<button class="btn btn-ok" data-acc="cumplir" data-id="'+it.id+'">Se cumplió</button><button class="btn" data-acc="volver" data-id="'+it.id+'">Volver a por hacer</button>';
+  else acc='<button class="btn" data-acc="reabrir" data-id="'+it.id+'">Reabrir</button>';
+  return '<article class="item e-'+it.estado+'">'
+    +'<button class="editar" data-acc="editar" data-id="'+it.id+'" aria-label="Editar">'+LAPIZ+'</button>'
     +'<div class="titulo">'+esc(it.titulo)+'</div>'
     +(it.detalle?'<div class="detalle">'+esc(it.detalle)+'</div>':'')
     +'<div class="meta">'
       +'<span class="tag t-estado '+it.estado+'">'+ESTADOS[it.estado]+'</span>'
-      +(it.fecha?'<span class="tag t-fecha'+(venc?' vencida':'')+'">'+(venc?'⚠️ venció ':'📅 ')+fechaCorta(it.fecha)+'</span>':'')
+      +'<span class="tag t-pri '+it.prioridad+'">'+PRIORIDADES[it.prioridad]+'</span>'
+      +(it.fecha?'<span class="tag t-fecha'+(venc?' vencida':'')+'">'+(venc?'Venció ':'')+fechaCorta(it.fecha)+'</span>':'')
     +'</div>'
     +'<div class="acciones">'+acc+'</div>'
   +'</article>';
@@ -410,12 +494,12 @@ async function cambiarEstado(id,nuevo){
   var previo=it.estado;
   it.estado=nuevo;it.actualizado=new Date().toISOString();
   render();
-  var r=await db.from('planificador_items').update({estado:nuevo,actualizado:it.actualizado}).eq('id',id);
-  if(r.error){it.estado=previo;render();toast('⚠️ No se pudo guardar, revisa la conexión');return;}
+  var r=await db.from('planificador_items').update({estado:nuevo,actualizado:it.actualizado}).eq('id',id).select();
+  if(r.error||!r.data||!r.data.length){it.estado=previo;render();toast('No se pudo guardar, revisa la conexión');return;}
   cachear();
-  if(nuevo==='cumplido'){toast('✅ Marcado como cumplido');registrar('cumplido','✅ Se cumplió: «'+it.titulo+'» (pedía '+NOMBRES[it.lado]+')');}
-  else if(nuevo==='en-revision')registrar('revision','🔍 A revisión: «'+it.titulo+'»');
-  else if(previo==='cumplido')registrar('otro','↩️ Se reabrió: «'+it.titulo+'»');
+  if(nuevo==='cumplido'){toast('Marcado como cumplido');registrar('cumplido','Se cumplió: «'+it.titulo+'» (pedía '+NOMBRES[it.lado]+')');}
+  else if(nuevo==='en-revision')registrar('revision','A revisión: «'+it.titulo+'»');
+  else if(previo==='cumplido')registrar('otro','Se reabrió: «'+it.titulo+'»');
 }
 document.addEventListener('click',function(e){
   var btn=e.target.closest('[data-acc]');if(!btn)return;
@@ -460,17 +544,17 @@ $('#btnGuardar').addEventListener('click',async function(){
       var r=await db.from('planificador_items').update(datos).eq('id',editandoId).select().single();
       if(r.error)throw r.error;
       items=items.map(function(i){return i.id===editandoId?r.data:i;});
-      registrar('otro','✏️ Editado: «'+titulo+'»');
+      registrar('otro','Editado: «'+titulo+'»');
       toast('Guardado');
     }else{
       var r2=await db.from('planificador_items').insert(datos).select().single();
       if(r2.error)throw r2.error;
       if(!items.some(function(i){return i.id===r2.data.id;}))items.push(r2.data);
-      registrar('nuevo','➕ Nuevo pendiente de '+NOMBRES[ladoSel]+': «'+titulo+'»');
+      registrar('nuevo','Nuevo pendiente de '+NOMBRES[ladoSel]+': «'+titulo+'»');
       toast('Pendiente creado');
     }
     cachear();render();cerrarModal();
-  }catch(e){toast('⚠️ No se pudo guardar, revisa la conexión');}
+  }catch(e){toast('No se pudo guardar, revisa la conexión');}
   btn.disabled=false;
 });
 
@@ -478,10 +562,10 @@ $('#btnBorrar').addEventListener('click',async function(){
   if(!editandoId)return;
   var it=porId(editandoId);
   if(!confirm('¿Borrar «'+it.titulo+'»? Se borra para todos y no se puede deshacer.'))return;
-  var r=await db.from('planificador_items').delete().eq('id',editandoId);
-  if(r.error){toast('⚠️ No se pudo borrar');return;}
+  var r=await db.from('planificador_items').delete().eq('id',editandoId).select();
+  if(r.error||!r.data||!r.data.length){toast('No se pudo borrar');return;}
   items=items.filter(function(i){return i.id!==editandoId;});
-  registrar('otro','🗑️ Borrado: «'+it.titulo+'»');
+  registrar('otro','Borrado: «'+it.titulo+'»');
   cachear();render();cerrarModal();toast('Borrado');
 });
 
@@ -496,16 +580,16 @@ $('#buscar').addEventListener('input',function(e){busqueda=e.target.value;render
 function renderAct(){
   var l=$('#listaAct');
   l.innerHTML=eventos.length?eventos.map(function(ev){
-    return '<div class="evento ev-'+esc(ev.tipo)+'">'+esc(ev.texto)+'<div class="cuando">'+cuandoTexto(ev.cuando)+'</div></div>';
-  }).join(''):'<div class="vacio"><span class="pata">🐾</span>Sin actividad todavía</div>';
+    return '<div class="evento ev-'+esc(ev.tipo)+'"><span class="marca-ev"></span><div>'+esc(ev.texto)+'<div class="cuando">'+cuandoTexto(ev.cuando)+'</div></div></div>';
+  }).join(''):'<div class="vacio">Sin actividad todavía</div>';
 }
 $('#btnCampana').addEventListener('click',function(){marcarVisto();render();renderAct();$('#panelAct').classList.add('abierto');});
 $('#btnCerrarAct').addEventListener('click',function(){$('#panelAct').classList.remove('abierto');});
 $('#btnLimpiarAct').addEventListener('click',async function(){
   if(!eventos.length)return;
   if(!confirm('¿Vaciar el registro de actividad para todos?'))return;
-  var r=await db.from('planificador_eventos').delete().gte('cuando','1970-01-01');
-  if(r.error){toast('⚠️ No se pudo limpiar');return;}
+  var r=await db.from('planificador_eventos').delete().gte('cuando','1970-01-01').select();
+  if(r.error){toast('No se pudo limpiar');return;}
   eventos=[];cachear();render();renderAct();
 });
 
@@ -513,37 +597,30 @@ $('#btnLimpiarAct').addEventListener('click',async function(){
 function pintarBtnNotif(){
   var b=$('#btnNotif');
   if(!('Notification'in window)){b.style.display='none';return;}
-  b.textContent=Notification.permission==='granted'?'🔔 Avisos activados':'🔕 Avisos';
+  b.textContent=Notification.permission==='granted'?'Avisos activados':'Activar avisos';
 }
 $('#btnNotif').addEventListener('click',async function(){
   if(!('Notification'in window))return;
   if(Notification.permission==='granted'){toast('Los avisos ya están activados');return;}
   var r=await Notification.requestPermission();
   pintarBtnNotif();
-  toast(r==='granted'?'🔔 Avisos activados':'Avisos no permitidos');
+  toast(r==='granted'?'Avisos activados':'Avisos no permitidos');
 });
 
 /* ---------- copiar resumen ---------- */
 $('#btnCopiar').addEventListener('click',async function(){
   var act=items.filter(function(i){return i.estado!=='cumplido';});
-  var txt='PLANIFICADOR LR ↔ RSERVASROMA — '+new Date().toLocaleDateString('es')+'\n';
+  var txt='PLANIFICADOR LR / RSERVASROMA — '+new Date().toLocaleDateString('es')+'\n';
   ['lr','rs'].forEach(function(lado){
     var del=act.filter(function(i){return i.lado===lado;});
-    txt+='\n'+(lado==='lr'?'🧴 LR PRO LINE pide:':'📅 RSERVASROMA pide:')+'\n';
+    txt+='\n'+(lado==='lr'?'LR PRO LINE pide:':'RSERVASROMA pide:')+'\n';
     txt+=del.length?del.map(function(i){return'• ['+ESTADOS[i.estado]+'] '+i.titulo+(i.fecha?' (antes del '+fechaCorta(i.fecha)+')':'');}).join('\n'):'• (nada pendiente)';
     txt+='\n';
   });
   var ok=items.filter(function(i){return i.estado==='cumplido';}).length;
-  if(ok)txt+='\n✅ Cumplidos: '+ok;
-  try{await navigator.clipboard.writeText(txt);toast('📋 Resumen copiado — listo para WhatsApp');}
+  if(ok)txt+='\nCumplidos: '+ok;
+  try{await navigator.clipboard.writeText(txt);toast('Resumen copiado, listo para WhatsApp');}
   catch(e){prompt('Copia el resumen:',txt);}
-});
-
-/* ---------- arranque ---------- */
-pintarBtnNotif();
-cargar().then(function(){
-  var v=items.filter(vencida);
-  if(v.length)setTimeout(function(){toast('⚠️ '+v.length+' pendiente'+(v.length>1?'s':'')+' con fecha vencida');},700);
 });
 })();
 </script>
