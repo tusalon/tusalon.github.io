@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#18181b">
-<title>Planificador · LR Pro Line ↔ RservasRoma</title>
+<meta name="theme-color" content="#f1f2f5">
+<title>Planificador · Global LR Pro Line ↔ RservasRoma</title>
 <link rel="icon" type="image/png" href="icono.png">
 <link rel="apple-touch-icon" href="icono.png">
 <link rel="manifest" href="manifest.json">
@@ -14,160 +14,185 @@
 <meta name="apple-mobile-web-app-title" content="Planificador">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#f7f7f8;
-    --card:#ffffff;
-    --borde:#e4e4e7;
-    --borde-fuerte:#d4d4d8;
-    --texto:#18181b;
-    --texto-2:#52525b;
-    --texto-3:#a1a1aa;
-    --primario:#18181b;
-    --verde:#15803d;
-    --verde-bg:#f0fdf4;
-    --azul:#1d4ed8;
-    --azul-bg:#eff6ff;
-    --ambar:#a16207;
-    --ambar-bg:#fefce8;
-    --rojo:#b91c1c;
-    --rojo-bg:#fef2f2;
-    --radio:10px;
+    --fondo:#f4f4f6;
+    --texto:#0b0b0c;
+    --texto-2:#2e333a;
+    --texto-3:#6b7280;
+    --oro:#e5805a;
+    --oro-texto:#a24420;
+    --accent:#fbe4d8;
+    --turquesa:#4fb8c9;
+    --turquesa-texto:#1b7f94;
+    --rojo:#a61e1e;
+    --hundido-bg:#eef0f4;
+    --radio:1rem;
+    --curva:cubic-bezier(0.22,1,0.36,1);
   }
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{background:var(--bg);color:var(--texto);font-family:'Inter',-apple-system,'Segoe UI',sans-serif;min-height:100vh;padding-bottom:96px;font-size:14px;line-height:1.5}
+  body{background:var(--fondo);color:var(--texto);font-family:'Geist',-apple-system,'Segoe UI',sans-serif;font-feature-settings:"cv11";min-height:100vh;padding-bottom:96px;font-size:14px;line-height:1.5}
+  body::before{content:'';position:fixed;inset:0;z-index:-1;background:
+    radial-gradient(42% 42% at 12% 6%,rgb(246 118 70/.55) 0%,transparent 45%),
+    radial-gradient(42% 42% at 90% 10%,rgb(36 168 196/.48) 0%,transparent 45%),
+    radial-gradient(44% 44% at 86% 88%,rgb(234 128 90/.32) 0%,transparent 46%),
+    radial-gradient(42% 42% at 8% 82%,rgb(79 184 201/.36) 0%,transparent 45%),
+    #f4f4f6}
+  ::selection{background:rgb(79 184 201/.35)}
   button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;font-size:13px}
   input,textarea,select{font-family:inherit;font-size:14px;color:var(--texto)}
-  ::placeholder{color:var(--texto-3)}
+  ::placeholder{color:#9aa0a8}
+  .serif{font-family:'Instrument Serif',Georgia,serif;font-weight:400}
+  .etiqueta{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.14em;color:var(--texto-2)}
+
+  /* vidrio */
+  .vidrio{background:rgb(255 255 255/.62);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);border:1px solid rgb(255 255 255/.7);box-shadow:0 8px 32px rgb(20 30 50/.14),inset 0 1px 0 rgb(255 255 255/.7)}
+  .vidrio-fuerte{background:rgb(255 255 255/.97);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgb(255 255 255/.8);box-shadow:0 2px 6px rgb(20 30 50/.08),0 40px 80px -30px rgb(20 30 50/.45)}
+  @media(max-width:740px){.vidrio{background:rgb(255 255 255/.76);backdrop-filter:none;-webkit-backdrop-filter:none}}
+  .hundido{background:var(--hundido-bg);box-shadow:inset 3px 3px 8px rgb(20 30 50/.14),inset -3px -3px 8px rgb(255 255 255/.85);border:none}
+
+  @keyframes aparece{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+  .aparece{animation:aparece .65s var(--curva) both}
 
   /* ---------- pantalla de acceso ---------- */
-  .gate{position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
+  .gate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
   .gate.oculto{display:none}
-  .gate-caja{background:var(--card);border:1px solid var(--borde);border-radius:14px;padding:36px 28px;width:100%;max-width:360px;text-align:center}
-  .gate-marca{width:72px;height:72px;border-radius:50%;margin:0 auto 18px;overflow:hidden}
+  .gate-caja{border-radius:2rem;padding:40px 30px;width:100%;max-width:370px;text-align:center}
+  .gate-marca{width:84px;height:84px;border-radius:50%;margin:0 auto 18px;overflow:hidden;background:#fff;box-shadow:0 0 0 2px var(--oro),0 8px 20px -8px rgb(20 22 26/.4)}
   .gate-marca img{width:100%;height:100%;object-fit:cover;display:block}
-  .gate h1{font-size:17px;font-weight:700;letter-spacing:-.3px}
-  .gate p{color:var(--texto-2);font-size:13px;margin:6px 0 22px}
-  .gate input{width:100%;text-align:center;font-size:22px;letter-spacing:10px;font-weight:600;padding:13px;border:1px solid var(--borde-fuerte);border-radius:var(--radio);outline:none;background:var(--bg)}
-  .gate input:focus{border-color:var(--primario);background:#fff}
+  .gate h1{font-size:34px;line-height:1.1;letter-spacing:-.012em}
+  .gate .sub{margin:10px auto 4px}
+  .gate p{color:var(--texto-2);font-size:13px;margin:4px 0 22px}
+  .gate input{width:100%;text-align:center;font-size:22px;letter-spacing:10px;font-weight:600;padding:13px;border-radius:999px;outline:none}
   .gate .error{color:var(--rojo);font-size:12.5px;margin-top:10px;min-height:17px;font-weight:500}
-  .gate .entrar{width:100%;margin-top:14px;background:var(--primario);color:#fff;padding:13px;border-radius:var(--radio);font-size:14px;font-weight:600}
-  .gate .entrar:disabled{opacity:.5}
   @keyframes sacudida{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
   .gate-caja.mal{animation:sacudida .3s}
+  .raya{width:36px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--oro),var(--turquesa));margin:0 auto}
+
+  /* ---------- botones píldora ---------- */
+  .pill{border-radius:999px;font-weight:500;font-size:15px;transition:transform .2s var(--curva),filter .2s var(--curva),box-shadow .2s var(--curva)}
+  .pill:active{transform:scale(.97)}
+  .pill-negra{background:var(--texto);color:#f4f1e8;box-shadow:inset 0 1px 0 rgb(255 255 255/.18),0 14px 24px -12px rgb(11 11 12/.55),0 6px 14px -6px rgb(11 11 12/.35)}
+  .pill-negra:hover{transform:translateY(-1px);filter:brightness(1.5)}
+  .pill-negra:active{transform:scale(.97)}
+  .pill-suave{background:#f1f3f7;color:var(--texto);box-shadow:5px 5px 12px rgb(20 30 50/.16),-5px -5px 12px rgb(255 255 255/.9)}
+  .pill-suave:active{box-shadow:inset 3px 3px 8px rgb(20 30 50/.16),inset -3px -3px 8px rgb(255 255 255/.9)}
+  .pill-negra:disabled,.pill-suave:disabled{opacity:.5}
 
   /* ---------- barra superior ---------- */
-  .topbar{background:var(--card);border-bottom:1px solid var(--borde);position:sticky;top:0;z-index:30}
-  .topbar-in{max-width:900px;margin:0 auto;padding:13px 16px;display:flex;align-items:center;gap:12px}
-  .marca{width:34px;height:34px;border-radius:50%;flex-shrink:0;overflow:hidden}
+  .topbar{position:sticky;top:0;z-index:30;background:rgb(255 255 255/.25);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom:1px solid rgb(255 255 255/.4)}
+  @media(min-width:741px){.topbar{background:rgb(255 255 255/.5)}}
+  .topbar-in{max-width:920px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
+  .marca{width:38px;height:38px;border-radius:50%;flex-shrink:0;overflow:hidden;background:#fff;box-shadow:0 0 0 2px var(--oro),0 6px 14px -6px rgb(20 22 26/.35)}
   .marca img{width:100%;height:100%;object-fit:cover;display:block}
-  .topbar h1{font-size:14.5px;font-weight:700;letter-spacing:-.2px;line-height:1.2}
-  .estado-con{font-size:11.5px;color:var(--texto-3);display:flex;align-items:center;gap:5px;margin-top:1px}
-  .punto{width:6px;height:6px;border-radius:50%;background:var(--texto-3)}
-  .punto.on{background:var(--verde)}
+  .topbar .nombre{font-size:1.35rem;line-height:1}
+  .topbar .sub-marca{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.14em;color:var(--texto-2);margin-top:3px}
+  .estado-con{display:flex;align-items:center;gap:5px}
+  .punto{width:6px;height:6px;border-radius:50%;background:#9aa0a8;flex-shrink:0}
+  .punto.on{background:var(--turquesa-texto)}
   .punto.off{background:var(--rojo)}
-  .campana{position:relative;margin-left:auto;width:36px;height:36px;border-radius:8px;border:1px solid var(--borde);display:flex;align-items:center;justify-content:center}
-  .campana svg{width:16px;height:16px;stroke:var(--texto-2)}
-  .campana .badge{position:absolute;top:-5px;right:-5px;background:var(--rojo);color:#fff;font-size:10px;font-weight:600;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+  .campana{position:relative;margin-left:auto;width:40px;height:40px;border-radius:999px}
+  .campana svg{width:16px;height:16px;stroke:var(--texto)}
+  .campana .badge{position:absolute;top:-5px;right:-5px;background:var(--oro);color:#fff;font-size:10px;font-weight:600;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 4px}
 
-  .contenedor{max-width:900px;margin:0 auto;padding:16px}
+  .contenedor{max-width:920px;margin:0 auto;padding:18px 16px}
 
   /* ---------- métricas ---------- */
-  .metricas{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
-  .metrica{background:var(--card);border:1px solid var(--borde);border-radius:var(--radio);padding:14px}
-  .metrica b{display:block;font-size:24px;font-weight:700;letter-spacing:-.5px}
-  .metrica span{font-size:11px;color:var(--texto-2);font-weight:500;text-transform:uppercase;letter-spacing:.5px}
+  .metricas{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+  .metrica{border-radius:1.6rem;padding:16px 14px}
+  .metrica b{display:block;font-size:26px;font-weight:620;letter-spacing:-.024em;font-variant-numeric:tabular-nums}
+  .metrica span{display:block;margin-top:2px}
 
   /* ---------- buscador + filtros ---------- */
-  .controles{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
-  .controles input{flex:1;min-width:150px;background:var(--card);border:1px solid var(--borde);border-radius:var(--radio);padding:10px 13px;outline:none}
-  .controles input:focus{border-color:var(--borde-fuerte)}
-  .chips{display:flex;gap:6px}
-  .chip{padding:9px 14px;border-radius:var(--radio);font-size:13px;font-weight:500;background:var(--card);border:1px solid var(--borde);color:var(--texto-2)}
-  .chip.activo{background:var(--primario);border-color:var(--primario);color:#fff}
+  .controles{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+  .controles input{flex:1;min-width:150px;border-radius:999px;padding:11px 18px;outline:none}
+  .chips{display:flex;gap:8px}
+  .chip{padding:10px 17px}
+  .chip.pill{font-size:13px;font-weight:500}
 
   /* ---------- lanes ---------- */
-  .lanes{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .lanes{display:grid;grid-template-columns:1fr 1fr;gap:18px}
   @media(max-width:740px){.lanes{grid-template-columns:1fr}}
-  .lane-cab{display:flex;align-items:baseline;gap:8px;margin-bottom:10px;padding:0 2px}
-  .lane-cab h2{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--texto-2)}
-  .lane-cab small{font-size:11.5px;color:var(--texto-3);font-weight:400;flex:1}
-  .lane-cab .cnt{font-size:11.5px;font-weight:600;color:var(--texto-2);background:var(--card);border:1px solid var(--borde);padding:1px 8px;border-radius:999px}
+  .lane-cab{margin-bottom:12px;padding:0 4px}
+  .lane-cab .fila{display:flex;align-items:baseline;gap:8px}
+  .lane-cab h2{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.14em;color:var(--texto-2);flex:1}
+  .lane-cab .cnt{font-size:11.5px;font-weight:600;color:var(--texto-2);background:rgb(255 255 255/.6);border:1px solid rgb(255 255 255/.8);padding:1px 9px;border-radius:999px;font-variant-numeric:tabular-nums}
+  .lane-cab .raya{margin:8px 0 0}
 
   /* ---------- tarjetas ---------- */
-  .item{background:var(--card);border:1px solid var(--borde);border-radius:var(--radio);padding:14px;margin-bottom:10px;position:relative}
-  .item.e-cumplido{background:var(--bg)}
+  .item{border-radius:1.6rem;padding:16px;margin-bottom:12px;position:relative}
+  .item.e-cumplido{opacity:.7}
   .item.e-cumplido .titulo{color:var(--texto-3);text-decoration:line-through}
-  .item .titulo{font-size:14px;font-weight:600;line-height:1.4;padding-right:30px;letter-spacing:-.1px}
+  .item .titulo{font-size:15px;font-weight:620;line-height:1.4;padding-right:32px;letter-spacing:-.024em}
   .item .detalle{font-size:13px;color:var(--texto-2);margin-top:5px;line-height:1.55;white-space:pre-wrap}
-  .item .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center}
-  .tag{font-size:11px;font-weight:600;padding:3px 9px;border-radius:6px;border:1px solid transparent}
-  .t-estado.por-hacer{background:var(--ambar-bg);color:var(--ambar);border-color:#f5ecc8}
-  .t-estado.en-revision{background:var(--azul-bg);color:var(--azul);border-color:#dbe7fd}
-  .t-estado.cumplido{background:var(--verde-bg);color:var(--verde);border-color:#d7f0e0}
-  .t-pri{background:var(--bg);color:var(--texto-2);border-color:var(--borde)}
-  .t-pri.alta{background:var(--rojo-bg);color:var(--rojo);border-color:#f8dcdc}
-  .t-fecha{background:var(--bg);color:var(--texto-2);border-color:var(--borde)}
-  .t-fecha.vencida{background:var(--rojo-bg);color:var(--rojo);border-color:#f8dcdc;font-weight:700}
-  .item .acciones{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}
-  .btn{padding:8px 14px;border-radius:8px;font-size:12.5px;font-weight:600;border:1px solid var(--borde);background:var(--card);color:var(--texto-2);transition:background .1s}
-  .btn:active{background:var(--bg)}
-  .btn-ok{background:var(--primario);border-color:var(--primario);color:#fff}
-  .item .editar{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;color:var(--texto-3)}
-  .item .editar:hover{background:var(--bg)}
+  .item .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px;align-items:center}
+  .tag{font-size:11px;font-weight:600;padding:4px 10px;border-radius:999px}
+  .t-estado.por-hacer{background:var(--accent);color:var(--oro-texto)}
+  .t-estado.en-revision{background:rgb(79 184 201/.18);color:var(--turquesa-texto)}
+  .t-estado.cumplido{background:rgb(11 11 12/.85);color:#fff}
+  .t-pri{background:rgb(255 255 255/.6);color:var(--texto-2);border:1px solid rgb(11 11 12/.1)}
+  .t-pri.alta{background:rgb(166 30 30/.1);color:var(--rojo);border-color:rgb(166 30 30/.2)}
+  .t-fecha{background:rgb(255 255 255/.6);color:var(--texto-2);border:1px solid rgb(11 11 12/.1);font-variant-numeric:tabular-nums}
+  .t-fecha.vencida{background:var(--rojo);color:#fff;border-color:var(--rojo)}
+  .item .acciones{display:flex;gap:8px;margin-top:13px;flex-wrap:wrap}
+  .btn{padding:9px 16px;font-size:13px}
+  .item .editar{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:999px;display:flex;align-items:center;justify-content:center;color:var(--texto-3)}
+  .item .editar:hover{background:rgb(255 255 255/.7)}
   .item .editar svg{width:13px;height:13px;stroke:currentColor}
 
-  .vacio{text-align:center;padding:26px 16px;color:var(--texto-3);font-size:13px;background:var(--card);border:1px dashed var(--borde-fuerte);border-radius:var(--radio);margin-bottom:10px}
-  .aviso-carga{text-align:center;padding:48px 16px;color:var(--texto-3);font-size:13.5px}
+  .vacio{text-align:center;padding:26px 16px;color:var(--texto-3);font-size:13px;border-radius:1.6rem;margin-bottom:12px;background:rgb(255 255 255/.4);border:1px dashed rgb(11 11 12/.15)}
+  .aviso-carga{text-align:center;padding:48px 16px;color:var(--texto-2);font-size:13.5px}
 
   /* ---------- pie ---------- */
-  .herr{display:flex;gap:8px;margin-top:24px;flex-wrap:wrap;justify-content:center}
-  .herr button{font-size:12.5px;font-weight:500;color:var(--texto-2);background:var(--card);border:1px solid var(--borde);padding:9px 14px;border-radius:var(--radio)}
-  .nota-pie{text-align:center;font-size:11.5px;color:var(--texto-3);margin-top:14px;line-height:1.6;padding:0 20px}
+  .herr{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap;justify-content:center}
+  .herr button{font-size:12.5px;padding:10px 16px}
+  .nota-pie{text-align:center;font-size:11.5px;color:var(--texto-3);margin-top:16px;line-height:1.6;padding:0 20px}
 
   /* ---------- botón nuevo ---------- */
-  .fab{position:fixed;bottom:22px;right:18px;height:46px;padding:0 18px;border-radius:10px;background:var(--primario);color:#fff;font-size:13.5px;font-weight:600;box-shadow:0 4px 14px rgba(24,24,27,.3);z-index:25;display:flex;align-items:center;gap:7px}
-  .fab span{font-size:18px;font-weight:400;line-height:1;margin-top:-1px}
+  .fab{position:fixed;bottom:22px;right:18px;height:48px;padding:0 20px;font-size:14px;z-index:25;display:flex;align-items:center;gap:8px}
+  .fab span{font-size:19px;font-weight:400;line-height:1;margin-top:-1px}
 
   /* ---------- modal ---------- */
-  .velo{position:fixed;inset:0;background:rgba(24,24,27,.45);z-index:40;display:none;align-items:flex-end;justify-content:center}
+  .velo{position:fixed;inset:0;background:rgb(11 11 12/.4);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:40;display:none;align-items:flex-end;justify-content:center}
   .velo.abierto{display:flex}
   @media(min-width:600px){.velo{align-items:center}}
-  .modal{background:var(--card);border-radius:14px 14px 0 0;width:100%;max-width:520px;max-height:92vh;overflow-y:auto;padding:22px 20px 28px}
-  @media(min-width:600px){.modal{border-radius:14px}}
-  .modal h3{font-size:16px;font-weight:700;letter-spacing:-.2px;margin-bottom:16px}
-  .campo{margin-bottom:13px}
-  .campo label{display:block;font-size:11.5px;font-weight:600;color:var(--texto-2);margin-bottom:5px;text-transform:uppercase;letter-spacing:.4px}
-  .campo input[type=text],.campo input[type=date],.campo textarea,.campo select{width:100%;background:var(--bg);border:1px solid var(--borde);border-radius:var(--radio);padding:11px 13px;outline:none;appearance:none}
-  .campo input:focus,.campo textarea:focus,.campo select:focus{border-color:var(--borde-fuerte);background:#fff}
-  .campo textarea{min-height:86px;resize:vertical}
+  .modal{border-radius:2rem 2rem 0 0;width:100%;max-width:520px;max-height:92vh;overflow-y:auto;padding:24px 22px 30px}
+  @media(min-width:600px){.modal{border-radius:2rem}}
+  .modal h3{font-size:26px;letter-spacing:-.012em;margin-bottom:16px}
+  .campo{margin-bottom:14px}
+  .campo label{display:block;margin-bottom:6px}
+  .campo input[type=text],.campo input[type=date],.campo textarea,.campo select{width:100%;border-radius:var(--radio);padding:12px 14px;outline:none;appearance:none}
+  .campo textarea{min-height:88px;resize:vertical;border-radius:1.25rem}
   .fila2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .seg{display:flex;gap:8px}
-  .seg button{flex:1;padding:11px 6px;border-radius:var(--radio);background:var(--bg);font-size:13px;font-weight:600;color:var(--texto-2);border:1px solid var(--borde)}
-  .seg button.sel{background:#fff;border-color:var(--primario);color:var(--texto);box-shadow:inset 0 0 0 1px var(--primario)}
+  .seg button{flex:1;padding:12px 6px;border-radius:999px;font-size:13px;font-weight:500}
+  .seg button.sel{background:var(--texto);color:#f4f1e8;box-shadow:inset 0 1px 0 rgb(255 255 255/.18),0 10px 18px -10px rgb(11 11 12/.5)}
   .modal .pie{display:flex;gap:10px;margin-top:18px}
-  .btn-guardar{flex:1;background:var(--primario);color:#fff;padding:13px;border-radius:var(--radio);font-size:14px;font-weight:600}
-  .btn-guardar:disabled{opacity:.5}
-  .btn-cancelar{padding:13px 16px;border-radius:var(--radio);background:var(--card);border:1px solid var(--borde);color:var(--texto-2);font-weight:500}
-  .btn-borrar{padding:13px 16px;border-radius:var(--radio);background:var(--card);border:1px solid #f1c8c8;color:var(--rojo);font-weight:600}
+  .btn-guardar{flex:1;padding:14px;font-size:15px}
+  .btn-cancelar{padding:14px 18px;font-size:13.5px}
+  .btn-borrar{padding:14px 18px;border-radius:999px;background:rgb(166 30 30/.1);color:var(--rojo);font-weight:600;font-size:13.5px}
 
   /* ---------- panel actividad ---------- */
-  .panel-act{position:fixed;inset:0;background:var(--bg);z-index:50;display:none;flex-direction:column}
+  .panel-act{position:fixed;inset:0;background:var(--fondo);z-index:50;display:none;flex-direction:column}
   .panel-act.abierto{display:flex}
-  .panel-act .cab{background:var(--card);border-bottom:1px solid var(--borde);padding:13px 16px;display:flex;align-items:center;gap:12px}
-  .panel-act .cab h2{font-size:15px;font-weight:700;flex:1}
-  .panel-act .cab .limpiar{font-size:12.5px;font-weight:600;color:var(--texto-2);border:1px solid var(--borde);padding:7px 12px;border-radius:8px}
-  .panel-act .cab .cerrar{width:34px;height:34px;border-radius:8px;border:1px solid var(--borde);font-size:14px;display:flex;align-items:center;justify-content:center;color:var(--texto-2)}
+  .panel-act::before{content:'';position:absolute;inset:0;z-index:0;background:
+    radial-gradient(42% 42% at 12% 6%,rgb(246 118 70/.4) 0%,transparent 45%),
+    radial-gradient(42% 42% at 90% 10%,rgb(36 168 196/.35) 0%,transparent 45%)}
+  .panel-act>*{position:relative;z-index:1}
+  .panel-act .cab{background:rgb(255 255 255/.5);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom:1px solid rgb(255 255 255/.4);padding:13px 16px;display:flex;align-items:center;gap:12px}
+  .panel-act .cab h2{font-size:22px;flex:1;letter-spacing:-.012em}
+  .panel-act .cab .limpiar{font-size:12.5px;padding:8px 14px}
+  .panel-act .cab .cerrar{width:36px;height:36px;border-radius:999px;font-size:14px;display:flex;align-items:center;justify-content:center}
   .panel-act .lista{flex:1;overflow-y:auto;padding:16px;max-width:620px;margin:0 auto;width:100%}
-  .evento{background:var(--card);border:1px solid var(--borde);border-radius:var(--radio);padding:12px 14px;margin-bottom:8px;font-size:13px;line-height:1.5;display:flex;gap:10px}
-  .evento .marca-ev{width:7px;height:7px;border-radius:50%;background:var(--texto-3);flex-shrink:0;margin-top:6px}
-  .evento.ev-cumplido .marca-ev{background:var(--verde)}
-  .evento.ev-revision .marca-ev{background:var(--azul)}
-  .evento.ev-nuevo .marca-ev{background:var(--primario)}
+  .evento{border-radius:1.25rem;padding:13px 15px;margin-bottom:9px;font-size:13px;line-height:1.5;display:flex;gap:10px}
+  .evento .marca-ev{width:7px;height:7px;border-radius:50%;background:#9aa0a8;flex-shrink:0;margin-top:6px}
+  .evento.ev-cumplido .marca-ev{background:var(--texto)}
+  .evento.ev-revision .marca-ev{background:var(--turquesa)}
+  .evento.ev-nuevo .marca-ev{background:var(--oro)}
   .evento .cuando{font-size:11px;color:var(--texto-3);margin-top:3px}
 
-  .toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%) translateY(14px);background:var(--primario);color:#fff;padding:11px 18px;border-radius:var(--radio);font-size:13px;font-weight:500;opacity:0;transition:all .22s;z-index:60;pointer-events:none;max-width:90vw;text-align:center;box-shadow:0 6px 20px rgba(24,24,27,.3)}
+  .toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%) translateY(14px);background:var(--texto);color:#f4f1e8;padding:12px 20px;border-radius:999px;font-size:13px;font-weight:500;opacity:0;transition:all .25s var(--curva);z-index:60;pointer-events:none;max-width:90vw;text-align:center;box-shadow:0 14px 24px -12px rgb(11 11 12/.55)}
   .toast.ver{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
 </head>
@@ -175,13 +200,15 @@
 
 <!-- Pantalla de acceso -->
 <div class="gate" id="gate">
-  <div class="gate-caja" id="gateCaja">
+  <div class="gate-caja vidrio-fuerte" id="gateCaja">
     <div class="gate-marca"><img src="icono.png" alt=""></div>
-    <h1>Planificador</h1>
-    <p>LR Pro Line ↔ RservasRoma<br>Introduce el código de acceso</p>
-    <input type="password" id="gatePin" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="····">
+    <h1 class="serif">Planificador</h1>
+    <div class="sub etiqueta">Global LR Pro Line · RservasRoma</div>
+    <div class="raya" style="margin:10px auto 14px"></div>
+    <p>Introduce el código de acceso</p>
+    <input class="hundido" type="password" id="gatePin" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="····">
     <div class="error" id="gateError"></div>
-    <button class="entrar" id="gateEntrar">Entrar</button>
+    <button class="pill pill-negra" id="gateEntrar" style="width:100%;margin-top:14px;padding:13px">Entrar</button>
   </div>
 </div>
 
@@ -189,11 +216,11 @@
   <div class="topbar-in">
     <div class="marca"><img src="icono.png" alt=""></div>
     <div>
-      <h1>Planificador LR · RservasRoma</h1>
-      <div class="estado-con"><span class="punto" id="punto"></span><span id="txtCon">Conectando…</span></div>
+      <div class="nombre serif">Planificador</div>
+      <div class="sub-marca estado-con"><span class="punto" id="punto"></span><span id="txtCon">Conectando…</span></div>
     </div>
-    <button class="campana" id="btnCampana" aria-label="Actividad">
-      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+    <button class="campana pill pill-suave" id="btnCampana" aria-label="Actividad">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin:auto"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
       <span class="badge" id="badgeAct" style="display:none">0</span>
     </button>
   </div>
@@ -202,17 +229,17 @@
 <div class="contenedor" id="appCuerpo" style="display:none">
 
   <div class="metricas">
-    <div class="metrica"><b id="stPend">–</b><span>Por hacer</span></div>
-    <div class="metrica"><b id="stRev">–</b><span>En revisión</span></div>
-    <div class="metrica"><b id="stOk">–</b><span>Cumplidos</span></div>
+    <div class="metrica vidrio aparece"><b id="stPend">–</b><span class="etiqueta">Por hacer</span></div>
+    <div class="metrica vidrio aparece"><b id="stRev">–</b><span class="etiqueta">En revisión</span></div>
+    <div class="metrica vidrio aparece"><b id="stOk">–</b><span class="etiqueta">Cumplidos</span></div>
   </div>
 
   <div class="controles">
-    <input type="search" id="buscar" placeholder="Buscar pendiente">
+    <input class="hundido" type="search" id="buscar" placeholder="Buscar pendiente">
     <div class="chips" id="chipsEstado">
-      <button class="chip activo" data-f="activos">Activos</button>
-      <button class="chip" data-f="todos">Todos</button>
-      <button class="chip" data-f="cumplido">Cumplidos</button>
+      <button class="chip pill pill-negra activo" data-f="activos">Activos</button>
+      <button class="chip pill pill-suave" data-f="todos">Todos</button>
+      <button class="chip pill pill-suave" data-f="cumplido">Cumplidos</button>
     </div>
   </div>
 
@@ -221,69 +248,73 @@
   <div class="lanes" id="lanes" style="display:none">
     <section>
       <div class="lane-cab">
-        <h2>LR Pro Line pide</h2>
-        <small>a RservasRoma</small>
-        <span class="cnt" id="cntLR">0</span>
+        <div class="fila">
+          <h2>LR Pro Line pide · Ricardo y Lily</h2>
+          <span class="cnt" id="cntLR">0</span>
+        </div>
+        <div class="raya"></div>
       </div>
       <div id="laneLR"></div>
     </section>
     <section>
       <div class="lane-cab">
-        <h2>RservasRoma pide</h2>
-        <small>a LR Pro Line</small>
-        <span class="cnt" id="cntRS">0</span>
+        <div class="fila">
+          <h2>RservasRoma pide · Roma</h2>
+          <span class="cnt" id="cntRS">0</span>
+        </div>
+        <div class="raya"></div>
       </div>
       <div id="laneRS"></div>
     </section>
   </div>
 
   <div class="herr">
-    <button id="btnCopiar">Copiar resumen</button>
-    <button id="btnNotif">Activar avisos</button>
-    <button id="btnSalir">Cerrar sesión</button>
+    <button class="pill pill-suave" id="btnCopiar">Copiar resumen</button>
+    <button class="pill pill-suave" id="btnNotif">Activar avisos</button>
+    <button class="pill pill-suave" id="btnSalir">Cerrar sesión</button>
   </div>
   <div class="nota-pie">Sincronizado en la nube: lo que marques aquí se ve al instante en los demás aparatos.</div>
 </div>
 
-<button class="fab" id="btnNuevo" style="display:none"><span>+</span> Nuevo</button>
+<button class="fab pill pill-negra" id="btnNuevo" style="display:none"><span>+</span> Nuevo</button>
 
 <!-- Modal crear/editar -->
 <div class="velo" id="velo">
-  <div class="modal">
-    <h3 id="modalTitulo">Nuevo pendiente</h3>
+  <div class="modal vidrio-fuerte">
+    <h3 class="serif" id="modalTitulo">Nuevo pendiente</h3>
     <div class="campo">
-      <label>Quién lo pide</label>
+      <label class="etiqueta">Quién lo pide</label>
       <div class="seg" id="segLado">
-        <button data-v="lr">LR Pro Line</button>
-        <button data-v="rs">RservasRoma</button>
+        <button class="pill pill-suave" data-v="lr">LR Pro Line</button>
+        <button class="pill pill-suave" data-v="rs">RservasRoma</button>
       </div>
     </div>
     <div class="campo">
-      <label>Título</label>
-      <input type="text" id="fTitulo" maxlength="200" placeholder="Qué se necesita">
+      <label class="etiqueta">Título</label>
+      <input class="hundido" type="text" id="fTitulo" maxlength="200" placeholder="Qué se necesita">
     </div>
     <div class="campo">
-      <label>Detalle (opcional)</label>
-      <textarea id="fDetalle" maxlength="2000" placeholder="Contexto, pasos, con quién"></textarea>
+      <label class="etiqueta">Detalle (opcional)</label>
+      <textarea class="hundido" id="fDetalle" maxlength="2000" placeholder="Contexto, pasos, con quién"></textarea>
     </div>
     <div class="fila2">
       <div class="campo">
-        <label>Prioridad</label>
-        <select id="fPrioridad">
+        <label class="etiqueta">Prioridad</label>
+        <select class="hundido" id="fPrioridad">
           <option value="alta">Alta</option>
           <option value="media" selected>Media</option>
           <option value="baja">Baja</option>
         </select>
       </div>
       <div class="campo">
-        <label>Fecha límite</label>
-        <input type="date" id="fFecha">
+        <label class="etiqueta">Fecha límite</label>
+        <input class="hundido" type="date" id="fFecha">
       </div>
     </div>
     <div class="pie">
-      <button class="btn-cancelar" id="btnCancelar">Cancelar</button>
+      <button class="pill pill-suave btn-cancelar" id="btnCancelar">Cancelar</button>
       <button class="btn-borrar" id="btnBorrar" style="display:none">Borrar</button>
-      <button class="btn-guardar" id="btnGuardar">Guardar</button>
+      <button class="pill pill-negra btn-guardar" id="btnGuardar">Guardar</button>
     </div>
   </div>
 </div>
@@ -291,9 +322,9 @@
 <!-- Panel actividad -->
 <div class="panel-act" id="panelAct">
   <div class="cab">
-    <h2>Actividad</h2>
-    <button class="limpiar" id="btnLimpiarAct">Limpiar</button>
-    <button class="cerrar" id="btnCerrarAct">✕</button>
+    <h2 class="serif">Actividad</h2>
+    <button class="pill pill-suave limpiar" id="btnLimpiarAct">Limpiar</button>
+    <button class="pill pill-suave cerrar" id="btnCerrarAct">✕</button>
   </div>
   <div class="lista" id="listaAct"></div>
 </div>
@@ -480,10 +511,10 @@ function render(){
 var LAPIZ='<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>';
 function plantilla(it){
   var venc=vencida(it),acc='';
-  if(it.estado==='por-hacer')acc='<button class="btn" data-acc="revision" data-id="'+it.id+'">A revisión</button><button class="btn btn-ok" data-acc="cumplir" data-id="'+it.id+'">Marcar cumplido</button>';
-  else if(it.estado==='en-revision')acc='<button class="btn btn-ok" data-acc="cumplir" data-id="'+it.id+'">Se cumplió</button><button class="btn" data-acc="volver" data-id="'+it.id+'">Volver a por hacer</button>';
-  else acc='<button class="btn" data-acc="reabrir" data-id="'+it.id+'">Reabrir</button>';
-  return '<article class="item e-'+it.estado+'">'
+  if(it.estado==='por-hacer')acc='<button class="btn pill pill-suave" data-acc="revision" data-id="'+it.id+'">A revisión</button><button class="btn pill pill-negra" data-acc="cumplir" data-id="'+it.id+'">Marcar cumplido</button>';
+  else if(it.estado==='en-revision')acc='<button class="btn pill pill-negra" data-acc="cumplir" data-id="'+it.id+'">Se cumplió</button><button class="btn pill pill-suave" data-acc="volver" data-id="'+it.id+'">Volver a por hacer</button>';
+  else acc='<button class="btn pill pill-suave" data-acc="reabrir" data-id="'+it.id+'">Reabrir</button>';
+  return '<article class="item vidrio aparece e-'+it.estado+'">'
     +'<button class="editar" data-acc="editar" data-id="'+it.id+'" aria-label="Editar">'+LAPIZ+'</button>'
     +'<div class="titulo">'+esc(it.titulo)+'</div>'
     +(it.detalle?'<div class="detalle">'+esc(it.detalle)+'</div>':'')
@@ -580,8 +611,9 @@ $('#btnBorrar').addEventListener('click',async function(){
 
 /* ---------- filtros ---------- */
 document.querySelectorAll('#chipsEstado .chip').forEach(function(ch){ch.addEventListener('click',function(){
-  document.querySelectorAll('#chipsEstado .chip').forEach(function(c){c.classList.remove('activo');});
-  ch.classList.add('activo');filtro=ch.dataset.f;render();
+  document.querySelectorAll('#chipsEstado .chip').forEach(function(c){c.classList.remove('activo','pill-negra');c.classList.add('pill-suave');});
+  ch.classList.add('activo','pill-negra');ch.classList.remove('pill-suave');
+  filtro=ch.dataset.f;render();
 });});
 $('#buscar').addEventListener('input',function(e){busqueda=e.target.value;render();});
 
@@ -589,7 +621,7 @@ $('#buscar').addEventListener('input',function(e){busqueda=e.target.value;render
 function renderAct(){
   var l=$('#listaAct');
   l.innerHTML=eventos.length?eventos.map(function(ev){
-    return '<div class="evento ev-'+esc(ev.tipo)+'"><span class="marca-ev"></span><div>'+esc(ev.texto)+'<div class="cuando">'+cuandoTexto(ev.cuando)+'</div></div></div>';
+    return '<div class="evento vidrio ev-'+esc(ev.tipo)+'"><span class="marca-ev"></span><div>'+esc(ev.texto)+'<div class="cuando">'+cuandoTexto(ev.cuando)+'</div></div></div>';
   }).join(''):'<div class="vacio">Sin actividad todavía</div>';
 }
 $('#btnCampana').addEventListener('click',function(){marcarVisto();render();renderAct();$('#panelAct').classList.add('abierto');});

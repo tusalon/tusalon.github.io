@@ -7,8 +7,8 @@
   "scope": "/planificador/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f7f7f8",
-  "theme_color": "#18181b",
+  "background_color": "#f4f4f6",
+  "theme_color": "#f1f2f5",
   "icons": [
     {
       "src": "icono.png",
