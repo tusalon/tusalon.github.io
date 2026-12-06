@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff6f2">
+<title>Tata, Roma y yo</title>
+<link rel="icon" type="image/png" href="icono.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Familia">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --fondo:#fff6f2; --tarjeta:#ffffff; --texto:#2b1f24; --texto-2:#6b5a60; --texto-3:#a3929a;
+    --rosa:#e11d48; --rosa-2:#ff5c7a; --rosa-suave:#ffe4ea; --linea:#f3e3e6;
+    --curva:cubic-bezier(0.22,1,0.36,1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{background:var(--fondo);color:var(--texto);font-family:'Nunito',-apple-system,'Segoe UI',sans-serif;min-height:100vh;font-size:15px;line-height:1.45;padding-bottom:calc(140px + env(safe-area-inset-bottom))}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;font-size:14px}
+  input,select{font-family:inherit;font-size:16px;color:var(--texto)}
+  .oculto{display:none !important}
+
+  /* acceso */
+  .gate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:22px;background:linear-gradient(180deg,#fff6f2,#ffe4ea)}
+  .gate-caja{background:#fff;border-radius:28px;padding:34px 26px;width:100%;max-width:360px;text-align:center;box-shadow:0 30px 60px -30px rgb(225 29 72/.35)}
+  .gate img{width:84px;height:84px;border-radius:24px;margin-bottom:12px}
+  .gate h1{font-size:26px;font-weight:800}
+  .gate p{color:var(--texto-2);font-size:14px;margin:6px 0 18px}
+  .gate input{width:100%;text-align:center;font-size:24px;letter-spacing:10px;font-weight:700;padding:14px;border-radius:999px;border:2px solid var(--linea);outline:none;background:#fffafb}
+  .gate input:focus{border-color:var(--rosa-2)}
+  .gate input+input{margin-top:10px}
+  .gate .nombre-in{letter-spacing:0;font-size:18px}
+  .gate .error{color:var(--rosa);font-size:13px;min-height:18px;margin-top:10px;font-weight:600}
+  .btn-principal{width:100%;margin-top:14px;padding:15px;border-radius:999px;background:var(--rosa);color:#fff;font-weight:800;font-size:16px;box-shadow:0 12px 24px -12px rgb(225 29 72/.7);transition:transform .2s var(--curva)}
+  .btn-principal:active{transform:scale(.97)}
+  .btn-principal:disabled{opacity:.5}
+
+  /* cabecera */
+  .cab{position:sticky;top:0;z-index:20;background:rgb(255 246 242/.9);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:calc(12px + env(safe-area-inset-top)) 16px 10px}
+  .cab-in{max-width:620px;margin:0 auto;display:flex;align-items:center;gap:12px}
+  .cab img{width:42px;height:42px;border-radius:13px}
+  .cab h1{font-size:20px;font-weight:800;line-height:1.1}
+  .cab .sub{font-size:12px;color:var(--texto-2);display:flex;align-items:center;gap:5px}
+  .punto{width:7px;height:7px;border-radius:50%;background:#c9b9bf}
+  .punto.on{background:#16a34a}.punto.off{background:var(--rosa)}
+  .campana{margin-left:auto;width:42px;height:42px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px -8px rgb(43 31 36/.3);font-size:18px;position:relative}
+  .campana.on::after{content:'';position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:#16a34a;border:2px solid #fff}
+
+  /* pestañas */
+  .tabs{max-width:620px;margin:10px auto 0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 16px}
+  .tab{background:#fff;border-radius:18px;padding:10px 6px;text-align:center;box-shadow:0 6px 16px -10px rgb(43 31 36/.25);transition:all .2s var(--curva);border:2px solid transparent}
+  .tab .ico{font-size:22px;display:block}
+  .tab .nom{font-size:13px;font-weight:700}
+  .tab .n{font-size:11px;color:var(--texto-2);font-weight:600}
+  .tab.sel{border-color:var(--rosa-2);background:var(--rosa-suave)}
+
+  .contenedor{max-width:620px;margin:0 auto;padding:16px}
+  .aviso-ios{background:#fff;border-radius:18px;padding:12px 14px;font-size:13px;color:var(--texto-2);margin-bottom:12px;border:1px dashed var(--rosa-2)}
+
+  /* lista */
+  .item{background:var(--tarjeta);border-radius:18px;padding:12px 12px 12px 10px;margin-bottom:9px;display:flex;align-items:flex-start;gap:10px;box-shadow:0 6px 16px -12px rgb(43 31 36/.3);animation:entra .35s var(--curva) both}
+  @keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .check{width:28px;height:28px;border-radius:50%;border:2.5px solid #e8cfd5;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:800;margin-top:1px;transition:all .2s var(--curva)}
+  .item.hecho .check{background:var(--rosa);border-color:var(--rosa)}
+  .item .cuerpo{flex:1;min-width:0}
+  .item .txt{font-weight:700;font-size:15.5px;word-wrap:break-word}
+  .item.hecho .txt{text-decoration:line-through;color:var(--texto-3)}
+  .item .meta{font-size:12px;color:var(--texto-3);margin-top:2px;display:flex;flex-wrap:wrap;gap:4px 10px}
+  .item .rec{color:var(--rosa);font-weight:700}
+  .item .rec.pasado{color:var(--texto-3)}
+  .item .acc{display:flex;gap:2px;flex-shrink:0}
+  .item .acc button{width:34px;height:34px;border-radius:50%;font-size:15px;color:var(--texto-3);display:flex;align-items:center;justify-content:center}
+  .item .acc button:active{background:var(--rosa-suave)}
+  .vacio{text-align:center;color:var(--texto-3);padding:34px 10px;font-size:14px}
+  .vacio b{display:block;font-size:34px;margin-bottom:6px}
+  .seccion-hechos{display:flex;align-items:center;justify-content:space-between;margin:18px 4px 8px;font-size:13px;color:var(--texto-2);font-weight:700}
+  .seccion-hechos button{font-size:12.5px;color:var(--rosa);font-weight:700;padding:6px 10px;border-radius:999px}
+
+  /* barra de añadir */
+  .barra{position:fixed;left:0;right:0;bottom:0;z-index:25;background:rgb(255 246 242/.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--linea);padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
+  .barra-in{max-width:620px;margin:0 auto}
+  .rec-elegido{font-size:12.5px;color:var(--rosa);font-weight:700;margin:0 6px 6px;display:flex;align-items:center;gap:8px}
+  .rec-elegido button{color:var(--texto-3);font-size:12px}
+  .fila{display:flex;gap:8px;align-items:center}
+  .fila input{flex:1;min-width:0;padding:13px 16px;border-radius:999px;border:2px solid var(--linea);background:#fff;outline:none}
+  .fila input:focus{border-color:var(--rosa-2)}
+  .redondo{width:48px;height:48px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:20px;background:#fff;box-shadow:0 6px 16px -8px rgb(43 31 36/.3)}
+  .redondo.mas{background:var(--rosa);color:#fff;font-size:26px;font-weight:700;box-shadow:0 12px 24px -12px rgb(225 29 72/.7)}
+  .redondo:active{transform:scale(.94)}
+
+  /* modal recordatorio */
+  .velo{position:fixed;inset:0;z-index:40;background:rgb(43 31 36/.35);display:flex;align-items:flex-end;justify-content:center}
+  .modal{background:#fff;border-radius:26px 26px 0 0;width:100%;max-width:520px;padding:22px 20px calc(24px + env(safe-area-inset-bottom))}
+  @media(min-width:600px){.velo{align-items:center}.modal{border-radius:26px}}
+  .modal h3{font-size:19px;font-weight:800;margin-bottom:4px}
+  .modal .que{font-size:13.5px;color:var(--texto-2);margin-bottom:14px}
+  .rapidos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .rapidos button{padding:12px;border-radius:14px;background:var(--rosa-suave);font-weight:700;font-size:13.5px;color:#9f1239}
+  .modal input[type=datetime-local]{width:100%;padding:13px 14px;border-radius:14px;border:2px solid var(--linea);outline:none;background:#fffafb}
+  .modal .pie{display:flex;gap:8px;margin-top:14px}
+  .modal .pie button{flex:1;padding:13px;border-radius:999px;font-weight:700}
+  .btn-sec{background:#f6eef0;color:var(--texto-2)}
+  .btn-ok{background:var(--rosa);color:#fff}
+
+  .toast{position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(12px);background:var(--texto);color:#fff;padding:11px 18px;border-radius:999px;font-size:13.5px;font-weight:600;opacity:0;transition:all .25s var(--curva);z-index:60;pointer-events:none;max-width:90vw;text-align:center}
+  .toast.ver{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- Acceso -->
+<div class="gate" id="gate">
+  <div class="gate-caja" id="gateCaja">
+    <img src="icono.png" alt="">
+    <h1>Tata, Roma y yo</h1>
+    <p id="gateTexto">Cargando…</p>
+    <input type="password" id="pin1" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="····" class="oculto">
+    <input type="password" id="pin2" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="repite" class="oculto">
+    <input type="text" id="nombreIn" class="nombre-in oculto" maxlength="30" placeholder="Tu nombre" autocomplete="off">
+    <div class="error" id="gateError"></div>
+    <button class="btn-principal oculto" id="gateBtn">Entrar</button>
+  </div>
+</div>
+
+<div id="app" class="oculto">
+  <div class="cab">
+    <div class="cab-in">
+      <img src="icono.png" alt="">
+      <div>
+        <h1>Tata, Roma y yo</h1>
+        <div class="sub"><span class="punto" id="punto"></span><span id="txtCon">Conectando…</span></div>
+      </div>
+      <button class="campana" id="btnAvisos" aria-label="Avisos">🔔</button>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab sel" data-l="compras"><span class="ico">🛒</span><span class="nom">Compras</span><div class="n" id="n-compras">0</div></button>
+    <button class="tab" data-l="deseos"><span class="ico">💝</span><span class="nom">Queremos</span><div class="n" id="n-deseos">0</div></button>
+    <button class="tab" data-l="tareas"><span class="ico">⏰</span><span class="nom">Recordar</span><div class="n" id="n-tareas">0</div></button>
+  </div>
+
+  <div class="contenedor">
+    <div class="aviso-ios oculto" id="avisoIos">Para recibir avisos en iPhone: toca <b>Compartir</b> → <b>Añadir a pantalla de inicio</b>, abre la app desde ese icono y activa la 🔔.</div>
+    <div id="lista"></div>
+  </div>
+
+  <div class="barra">
+    <div class="barra-in">
+      <div class="rec-elegido oculto" id="recElegido"><span id="recTxt"></span><button id="recQuitar">quitar</button></div>
+      <div class="fila">
+        <button class="redondo" id="btnRec" aria-label="Recordatorio">⏰</button>
+        <input type="text" id="nuevo" maxlength="300" placeholder="Hay que comprar…" autocomplete="off" enterkeyhint="send">
+        <button class="redondo mas" id="btnAdd" aria-label="Añadir">+</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal recordatorio -->
+<div class="velo oculto" id="velo">
+  <div class="modal">
+    <h3>¿Cuándo te aviso?</h3>
+    <div class="que" id="recQue"></div>
+    <div class="rapidos">
+      <button data-r="1h">En 1 hora</button>
+      <button data-r="tarde">Hoy a las 18:00</button>
+      <button data-r="manana">Mañana 9:00</button>
+      <button data-r="finde">Sábado 10:00</button>
+    </div>
+    <input type="datetime-local" id="recFecha">
+    <div class="pie">
+      <button class="btn-sec" id="recCancelar">Cancelar</button>
+      <button class="btn-sec oculto" id="recBorrar">Sin aviso</button>
+      <button class="btn-ok" id="recOk">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+(function(){
+'use strict';
+/* Clave publicable: hecha para el navegador. Leer y escribir exige el PIN (header x-pin, comprobado en la base). */
+var SB_URL='https://nfsmmljbeadolouhfnak.supabase.co';
+var SB_KEY='sb_publishable_-0-kcPixW_wQoIiafNv8Ww_Rv_tVYiF';
+var FN=SB_URL+'/functions/v1/familia-push';
+var K_PIN='familia-pin-v1',K_NOMBRE='familia-nombre-v1',K_CACHE='familia-cache-v1',K_LISTA='familia-lista-v1';
+
+var libre=window.supabase.createClient(SB_URL,SB_KEY);
+var db=null,canal=null,pin=null,yo='',items=[],lista='compras',recNuevo=null,recEditId=null,miEndpoint=null;
+var PH={compras:'Hay que comprar…',deseos:'Quiero esto, quiero aquello…',tareas:'No olvidar…'};
+var NOM_LISTA={compras:'Compras',deseos:'Queremos',tareas:'Recordar'};
+var VACIO={compras:['🛒','La lista de la compra está vacía'],deseos:['💝','¿Qué nos gustaría tener?'],tareas:['⏰','Nada que recordar']};
+
+function $(s){return document.querySelector(s);}
+function esc(t){var d=document.createElement('div');d.textContent=t==null?'':String(t);return d.innerHTML;}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){}return null;}
+function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('ver');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('ver');},2600);}
+function setCon(ok,txt){$('#punto').className='punto '+(ok?'on':'off');$('#txtCon').textContent=txt;}
+function hace(iso){var m=Math.floor((Date.now()-new Date(iso))/60000);if(m<1)return'ahora';if(m<60)return'hace '+m+' min';var h=Math.floor(m/60);if(h<24)return'hace '+h+' h';var d=Math.floor(h/24);return d===1?'ayer':'hace '+d+' días';}
+function fechaRec(iso){
+  var d=new Date(iso),hoy=new Date(),man=new Date();man.setDate(hoy.getDate()+1);
+  var h=d.toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'});
+  if(d.toDateString()===hoy.toDateString())return'hoy '+h;
+  if(d.toDateString()===man.toDateString())return'mañana '+h;
+  return d.toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'})+' '+h;
+}
+function aLocalInput(d){var p=function(n){return String(n).padStart(2,'0');};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());}
+
+/* ============ ACCESO ============ */
+var modo='entrar',intentos=0;
+function pantallaGate(m){
+  modo=m;
+  ['#pin1','#pin2','#nombreIn','#gateBtn'].forEach(function(s){$(s).classList.add('oculto');});
+  $('#gateError').textContent='';
+  if(m==='crear'){$('#gateTexto').textContent='Primera vez: elige un código de 4 a 8 números para la familia.';$('#pin1').classList.remove('oculto');$('#pin2').classList.remove('oculto');$('#gateBtn').textContent='Crear código';$('#gateBtn').classList.remove('oculto');$('#pin1').focus();}
+  else if(m==='entrar'){$('#gateTexto').textContent='Escribe el código de la familia';$('#pin1').classList.remove('oculto');$('#gateBtn').textContent='Entrar';$('#gateBtn').classList.remove('oculto');$('#pin1').focus();}
+  else if(m==='nombre'){$('#gateTexto').textContent='¿Quién eres? Así los demás saben quién añadió cada cosa.';$('#nombreIn').classList.remove('oculto');$('#gateBtn').textContent='Listo';$('#gateBtn').classList.remove('oculto');$('#nombreIn').focus();}
+}
+async function accionGate(){
+  var btn=$('#gateBtn'),err=$('#gateError');err.textContent='';
+  if(modo==='nombre'){var n=$('#nombreIn').value.trim();if(!n){err.textContent='Escribe tu nombre';return;}yo=n;ls(K_NOMBRE,n);abrirApp();return;}
+  var p=$('#pin1').value.trim();
+  if(!/^[0-9]{4,8}$/.test(p)){err.textContent='De 4 a 8 números';return;}
+  btn.disabled=true;
+  try{
+    if(modo==='crear'){
+      if(p!==$('#pin2').value.trim()){err.textContent='Los dos códigos no coinciden';btn.disabled=false;return;}
+      var r=await libre.rpc('familia_fijar_pin',{p_pin:p});
+      if(r.error)throw r.error;
+      if(r.data!==true){toast('Ya alguien creó el código; escríbelo');pantallaGate('entrar');btn.disabled=false;return;}
+      entrar(p);
+    }else{
+      var v=await libre.rpc('familia_verificar_pin',{p_pin:p});
+      if(v.error)throw v.error;
+      if(v.data===true)entrar(p);
+      else{
+        intentos++;err.textContent='Código incorrecto';$('#pin1').value='';
+        if(intentos>=3){err.textContent='Demasiados intentos, espera 30 segundos';setTimeout(function(){intentos=0;btn.disabled=false;err.textContent='';},30000);return;}
+      }
+    }
+  }catch(e){err.textContent='Sin conexión, inténtalo de nuevo';}
+  btn.disabled=false;
+}
+$('#gateBtn').addEventListener('click',accionGate);
+['#pin1','#pin2','#nombreIn'].forEach(function(s){$(s).addEventListener('keydown',function(e){if(e.key==='Enter')accionGate();});});
+
+function entrar(p){
+  pin=p;ls(K_PIN,p);
+  db=window.supabase.createClient(SB_URL,SB_KEY,{global:{headers:{'x-pin':p}}});
+  yo=ls(K_NOMBRE)||'';
+  if(!yo){pantallaGate('nombre');return;}
+  abrirApp();
+}
+function abrirApp(){
+  $('#gate').classList.add('oculto');$('#app').classList.remove('oculto');
+  lista=ls(K_LISTA)||'compras';
+  pintarTabs();iniciar();
+}
+
+(async function(){
+  var g=ls(K_PIN);
+  if(g){
+    try{var v=await libre.rpc('familia_verificar_pin',{p_pin:g});if(!v.error&&v.data===true){entrar(g);return;}if(!v.error)ls(K_PIN,null);else throw v.error;}
+    catch(e){entrar(g);return;}
+  }
+  try{var r=await libre.rpc('familia_estado');pantallaGate(r.data==='sin-pin'?'crear':'entrar');}
+  catch(e){pantallaGate('entrar');}
+})();
+
+/* ============ DATOS ============ */
+function cachear(){ls(K_CACHE,JSON.stringify(items));}
+async function cargar(){
+  try{
+    var r=await db.from('familia_items').select('*').order('creado',{ascending:false});
+    if(r.error)throw r.error;
+    items=r.data;cachear();setCon(true,'Sincronizado');render();
+  }catch(e){
+    try{items=JSON.parse(ls(K_CACHE))||[];}catch(x){items=[];}
+    setCon(false,'Sin conexión · copia local');render();
+  }
+}
+function avisarCambio(){if(canal)canal.send({type:'broadcast',event:'cambio',payload:{}});}
+function iniciar(){
+  canal=libre.channel('familia-tatarmayyo',{config:{broadcast:{self:false}}})
+    .on('broadcast',{event:'cambio'},function(){cargar();})
+    .subscribe(function(st){if(st==='SUBSCRIBED')setCon(true,'Sincronizado');else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')setCon(false,'Reconectando…');});
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')cargar();});
+  cargar();
+  pintarCampana();
+  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent),instalada=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  if(ios&&!instalada)$('#avisoIos').classList.remove('oculto');
+}
+
+/* ============ RENDER ============ */
+function pintarTabs(){
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('sel',t.dataset.l===lista);});
+  $('#nuevo').placeholder=PH[lista];
+}
+function render(){
+  ['compras','deseos','tareas'].forEach(function(l){
+    var n=items.filter(function(i){return i.lista===l&&!i.hecho;}).length;
+    $('#n-'+l).textContent=n?n+' pendiente'+(n>1?'s':''):'nada';
+  });
+  var de=items.filter(function(i){return i.lista===lista;});
+  var pend=de.filter(function(i){return !i.hecho;}),hechos=de.filter(function(i){return i.hecho;});
+  pend.sort(function(a,b){
+    if(a.recordar&&b.recordar)return a.recordar<b.recordar?-1:1;
+    if(a.recordar)return-1;if(b.recordar)return 1;
+    return a.creado<b.creado?1:-1;
+  });
+  var h='';
+  if(!pend.length)h+='<div class="vacio"><b>'+VACIO[lista][0]+'</b>'+VACIO[lista][1]+'</div>';
+  h+=pend.map(fila).join('');
+  if(hechos.length){
+    h+='<div class="seccion-hechos"><span>'+(lista==='compras'?'Ya comprado':lista==='deseos'?'Conseguido':'Hecho')+' ('+hechos.length+')</span><button data-acc="limpiar">Borrar estos</button></div>';
+    h+=hechos.slice(0,30).map(fila).join('');
+  }
+  $('#lista').innerHTML=h;
+}
+function fila(it){
+  var meta=[];
+  if(it.quien)meta.push(esc(it.quien));
+  meta.push(hace(it.creado));
+  if(it.recordar&&!it.hecho){var pas=new Date(it.recordar)<new Date();meta.push('<span class="rec'+(pas?' pasado':'')+'">⏰ '+fechaRec(it.recordar)+'</span>');}
+  return '<div class="item'+(it.hecho?' hecho':'')+'">'
+    +'<button class="check" data-acc="check" data-id="'+it.id+'" aria-label="Marcar">'+(it.hecho?'✓':'')+'</button>'
+    +'<div class="cuerpo"><div class="txt">'+esc(it.texto)+'</div><div class="meta">'+meta.join('<span>·</span>')+'</div></div>'
+    +'<div class="acc">'
+      +(it.hecho?'':'<button data-acc="rec" data-id="'+it.id+'" aria-label="Recordatorio">⏰</button>')
+      +'<button data-acc="borrar" data-id="'+it.id+'" aria-label="Borrar">✕</button>'
+    +'</div></div>';
+}
+
+/* ============ ACCIONES ============ */
+document.querySelectorAll('.tab').forEach(function(t){t.addEventListener('click',function(){lista=t.dataset.l;ls(K_LISTA,lista);pintarTabs();render();});});
+
+async function anadir(){
+  var txt=$('#nuevo').value.trim();if(!txt)return;
+  var fila={lista:lista,texto:txt,quien:yo,recordar:recNuevo};
+  var tmp=Object.assign({id:'tmp'+Date.now(),hecho:false,creado:new Date().toISOString()},fila);
+  items.unshift(tmp);render();
+  $('#nuevo').value='';quitarRecNuevo();
+  var r=await db.from('familia_items').insert(fila).select().single();
+  if(r.error){items=items.filter(function(i){return i!==tmp;});render();toast('No se pudo guardar, revisa la conexión');$('#nuevo').value=txt;return;}
+  items=items.map(function(i){return i===tmp?r.data:i;});cachear();render();avisarCambio();
+  var verbo=lista==='compras'?'añadió a la compra':lista==='deseos'?'quiere':'apuntó';
+  push(yo+' '+verbo,txt+(fila.recordar?' (⏰ '+fechaRec(fila.recordar)+')':''));
+}
+$('#btnAdd').addEventListener('click',anadir);
+$('#nuevo').addEventListener('keydown',function(e){if(e.key==='Enter')anadir();});
+
+document.addEventListener('click',async function(e){
+  var b=e.target.closest('[data-acc]');if(!b)return;
+  var acc=b.dataset.acc,id=b.dataset.id,it=items.find(function(i){return i.id===id;});
+  if(acc==='check'&&it){
+    it.hecho=!it.hecho;render();
+    var r=await db.from('familia_items').update({hecho:it.hecho,actualizado:new Date().toISOString()}).eq('id',id).select();
+    if(r.error||!r.data.length){it.hecho=!it.hecho;render();toast('No se pudo guardar');return;}
+    cachear();avisarCambio();
+    if(it.hecho&&it.lista==='compras')push(yo+' compró',it.texto);
+  }else if(acc==='borrar'&&it){
+    if(!confirm('¿Borrar «'+it.texto+'»?'))return;
+    var r2=await db.from('familia_items').delete().eq('id',id).select();
+    if(r2.error||!r2.data.length){toast('No se pudo borrar');return;}
+    items=items.filter(function(i){return i.id!==id;});cachear();render();avisarCambio();
+  }else if(acc==='rec'&&it){abrirRec(it);}
+  else if(acc==='limpiar'){
+    if(!confirm('¿Borrar todo lo marcado de esta lista?'))return;
+    var r3=await db.from('familia_items').delete().eq('lista',lista).eq('hecho',true).select();
+    if(r3.error){toast('No se pudo borrar');return;}
+    items=items.filter(function(i){return !(i.lista===lista&&i.hecho);});cachear();render();avisarCambio();
+  }
+});
+
+/* ============ RECORDATORIOS ============ */
+function abrirRec(it){
+  recEditId=it?it.id:null;
+  $('#recQue').textContent=it?'«'+it.texto+'»':($('#nuevo').value.trim()?'«'+$('#nuevo').value.trim()+'»':'Para lo próximo que añadas');
+  var base=it&&it.recordar?new Date(it.recordar):(recNuevo?new Date(recNuevo):new Date(Date.now()+3600000));
+  $('#recFecha').value=aLocalInput(base);
+  $('#recBorrar').classList.toggle('oculto',!(it?it.recordar:recNuevo));
+  $('#velo').classList.remove('oculto');
+}
+function cerrarRec(){$('#velo').classList.add('oculto');}
+function rapido(tipo){
+  var d=new Date();
+  if(tipo==='1h')d=new Date(Date.now()+3600000);
+  else if(tipo==='tarde'){d.setHours(18,0,0,0);if(d<new Date())d.setDate(d.getDate()+1);}
+  else if(tipo==='manana'){d.setDate(d.getDate()+1);d.setHours(9,0,0,0);}
+  else if(tipo==='finde'){var falta=(6-d.getDay()+7)%7||7;d.setDate(d.getDate()+falta);d.setHours(10,0,0,0);}
+  $('#recFecha').value=aLocalInput(d);
+  guardarRec();
+}
+document.querySelectorAll('.rapidos button').forEach(function(b){b.addEventListener('click',function(){rapido(b.dataset.r);});});
+async function guardarRec(valor){
+  var iso=valor===null?null:new Date($('#recFecha').value).toISOString();
+  if(iso&&new Date(iso)<=new Date()){toast('Elige una hora que no haya pasado');return;}
+  cerrarRec();
+  if(!recEditId){
+    recNuevo=iso;
+    if(iso){$('#recTxt').textContent='⏰ Aviso '+fechaRec(iso);$('#recElegido').classList.remove('oculto');$('#nuevo').focus();}
+    else quitarRecNuevo();
+    return;
+  }
+  var it=items.find(function(i){return i.id===recEditId;});if(!it)return;
+  var previo=it.recordar;it.recordar=iso;render();
+  var r=await db.from('familia_items').update({recordar:iso,avisado:false,actualizado:new Date().toISOString()}).eq('id',it.id).select();
+  if(r.error||!r.data.length){it.recordar=previo;render();toast('No se pudo guardar');return;}
+  cachear();avisarCambio();
+  toast(iso?'Te aviso '+fechaRec(iso):'Aviso quitado');
+  if(iso&&Notification.permission!=='granted')toast('Activa la 🔔 para recibir el aviso');
+}
+function quitarRecNuevo(){recNuevo=null;$('#recElegido').classList.add('oculto');}
+$('#btnRec').addEventListener('click',function(){abrirRec(null);});
+$('#recOk').addEventListener('click',function(){guardarRec();});
+$('#recBorrar').addEventListener('click',function(){guardarRec(null);});
+$('#recCancelar').addEventListener('click',cerrarRec);
+$('#velo').addEventListener('click',function(e){if(e.target===e.currentTarget)cerrarRec();});
+$('#recQuitar').addEventListener('click',quitarRecNuevo);
+
+/* ============ AVISOS PUSH ============ */
+function pushPosible(){return'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;}
+async function llamarFn(cuerpo){
+  var r=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json','x-pin':pin},body:JSON.stringify(cuerpo)});
+  return r.json();
+}
+function push(titulo,cuerpo){llamarFn({accion:'avisar',titulo:titulo,cuerpo:cuerpo,excepto:miEndpoint}).catch(function(){});}
+function b64aU8(b){var p='='.repeat((4-b.length%4)%4),s=atob((b+p).replace(/-/g,'+').replace(/_/g,'/')),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u;}
+async function pintarCampana(){
+  var c=$('#btnAvisos');
+  if(!pushPosible()){c.classList.remove('on');return;}
+  try{
+    var reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
+    if(sub&&Notification.permission==='granted'){
+      miEndpoint=sub.endpoint;c.classList.add('on');
+      llamarFn({accion:'suscribir',sub:sub.toJSON(),quien:yo}).catch(function(){});
+    }else c.classList.remove('on');
+  }catch(e){}
+}
+$('#btnAvisos').addEventListener('click',async function(){
+  if(!pushPosible()){toast(/iphone|ipad/i.test(navigator.userAgent)?'En iPhone: añade la app a la pantalla de inicio primero':'Este navegador no admite avisos');return;}
+  if($('#btnAvisos').classList.contains('on')){
+    if(!confirm('¿Dejar de recibir avisos en este aparato?'))return;
+    try{var reg0=await navigator.serviceWorker.ready,s0=await reg0.pushManager.getSubscription();if(s0){await llamarFn({accion:'desuscribir',endpoint:s0.endpoint});await s0.unsubscribe();}}catch(e){}
+    miEndpoint=null;$('#btnAvisos').classList.remove('on');toast('Avisos desactivados');return;
+  }
+  var perm=await Notification.requestPermission();
+  if(perm!=='granted'){toast('Avisos no permitidos: actívalos en los ajustes del navegador');return;}
+  try{
+    var k=await llamarFn({accion:'clave'});
+    var reg=await navigator.serviceWorker.ready;
+    var sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64aU8(k.clave)});
+    var r=await llamarFn({accion:'suscribir',sub:sub.toJSON(),quien:yo});
+    if(r.error)throw new Error(r.error);
+    miEndpoint=sub.endpoint;$('#btnAvisos').classList.add('on');toast('Avisos activados en este aparato ❤️');
+  }catch(e){toast('No se pudieron activar los avisos');}
+});
+
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+})();
+</script>
+</body>
+</html>

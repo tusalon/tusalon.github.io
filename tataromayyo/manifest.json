@@ -1,0 +1,16 @@
+{
+  "name": "Tata, Roma y yo",
+  "short_name": "Familia",
+  "description": "Compras, lo que queremos y recordatorios de la familia, sincronizados.",
+  "lang": "es",
+  "start_url": "/tataromayyo/",
+  "scope": "/tataromayyo/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff6f2",
+  "theme_color": "#fff6f2",
+  "icons": [
+    { "src": "icono.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icono.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
