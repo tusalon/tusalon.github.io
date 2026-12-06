@@ -1,6 +1,6 @@
 /* Service worker de «Tata, Roma y yo»: abre sin conexión y muestra los avisos push */
 'use strict';
-var CACHE = 'familia-v1';
+var CACHE = 'familia-v2';
 var BASE = ['./', './index.html', './icono.png', './apple-touch-icon.png', './manifest.json'];
 
 self.addEventListener('install', function (e) {

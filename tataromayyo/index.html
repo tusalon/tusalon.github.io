@@ -54,10 +54,10 @@
   .campana.on::after{content:'';position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:#16a34a;border:2px solid #fff}
 
   /* pestañas */
-  .tabs{max-width:620px;margin:10px auto 0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 16px}
+  .tabs{max-width:620px;margin:10px auto 0;display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:0 12px}
   .tab{background:#fff;border-radius:18px;padding:10px 6px;text-align:center;box-shadow:0 6px 16px -10px rgb(43 31 36/.25);transition:all .2s var(--curva);border:2px solid transparent}
   .tab .ico{font-size:22px;display:block}
-  .tab .nom{font-size:13px;font-weight:700}
+  .tab .nom{font-size:12.5px;font-weight:700;line-height:1.15;display:block}
   .tab .n{font-size:11px;color:var(--texto-2);font-weight:600}
   .tab.sel{border-color:var(--rosa-2);background:var(--rosa-suave)}
 
@@ -71,6 +71,7 @@
   .item.hecho .check{background:var(--rosa);border-color:var(--rosa)}
   .item .cuerpo{flex:1;min-width:0}
   .item .txt{font-weight:700;font-size:15.5px;word-wrap:break-word}
+  .item .num{color:var(--rosa)}
   .item.hecho .txt{text-decoration:line-through;color:var(--texto-3)}
   .item .meta{font-size:12px;color:var(--texto-3);margin-top:2px;display:flex;flex-wrap:wrap;gap:4px 10px}
   .item .rec{color:var(--rosa);font-weight:700}
@@ -145,6 +146,7 @@
     <button class="tab sel" data-l="compras"><span class="ico">🛒</span><span class="nom">Compras</span><div class="n" id="n-compras">0</div></button>
     <button class="tab" data-l="deseos"><span class="ico">💝</span><span class="nom">Queremos</span><div class="n" id="n-deseos">0</div></button>
     <button class="tab" data-l="tareas"><span class="ico">⏰</span><span class="nom">Recordar</span><div class="n" id="n-tareas">0</div></button>
+    <button class="tab" data-l="orden"><span class="ico">📋</span><span class="nom">Orden del día</span><div class="n" id="n-orden">0</div></button>
   </div>
 
   <div class="contenedor">
@@ -198,9 +200,9 @@ var K_PIN='familia-pin-v1',K_NOMBRE='familia-nombre-v1',K_CACHE='familia-cache-v
 
 var libre=window.supabase.createClient(SB_URL,SB_KEY);
 var db=null,canal=null,pin=null,yo='',items=[],lista='compras',recNuevo=null,recEditId=null,miEndpoint=null;
-var PH={compras:'Hay que comprar…',deseos:'Quiero esto, quiero aquello…',tareas:'No olvidar…'};
-var NOM_LISTA={compras:'Compras',deseos:'Queremos',tareas:'Recordar'};
-var VACIO={compras:['🛒','La lista de la compra está vacía'],deseos:['💝','¿Qué nos gustaría tener?'],tareas:['⏰','Nada que recordar']};
+var PH={compras:'Hay que comprar…',deseos:'Quiero esto, quiero aquello…',tareas:'No olvidar…',orden:'Punto para tratar…'};
+var NOM_LISTA={compras:'Compras',deseos:'Queremos',tareas:'Recordar',orden:'Orden del día'};
+var VACIO={compras:['🛒','La lista de la compra está vacía'],deseos:['💝','¿Qué nos gustaría tener?'],tareas:['⏰','Nada que recordar'],orden:['📋','Sin puntos en el orden del día']};
 
 function $(s){return document.querySelector(s);}
 function esc(t){var d=document.createElement('div');d.textContent=t==null?'':String(t);return d.innerHTML;}
@@ -308,34 +310,35 @@ function pintarTabs(){
   $('#nuevo').placeholder=PH[lista];
 }
 function render(){
-  ['compras','deseos','tareas'].forEach(function(l){
+  ['compras','deseos','tareas','orden'].forEach(function(l){
     var n=items.filter(function(i){return i.lista===l&&!i.hecho;}).length;
-    $('#n-'+l).textContent=n?n+' pendiente'+(n>1?'s':''):'nada';
+    $('#n-'+l).textContent=n?(l==='orden'?n+' punto'+(n>1?'s':''):n+' pendiente'+(n>1?'s':'')):'nada';
   });
   var de=items.filter(function(i){return i.lista===lista;});
   var pend=de.filter(function(i){return !i.hecho;}),hechos=de.filter(function(i){return i.hecho;});
-  pend.sort(function(a,b){
+  if(lista==='orden')pend.sort(function(a,b){return a.creado<b.creado?-1:1;});
+  else pend.sort(function(a,b){
     if(a.recordar&&b.recordar)return a.recordar<b.recordar?-1:1;
     if(a.recordar)return-1;if(b.recordar)return 1;
     return a.creado<b.creado?1:-1;
   });
   var h='';
   if(!pend.length)h+='<div class="vacio"><b>'+VACIO[lista][0]+'</b>'+VACIO[lista][1]+'</div>';
-  h+=pend.map(fila).join('');
+  h+=pend.map(function(it,i){return fila(it,lista==='orden'?i+1:0);}).join('');
   if(hechos.length){
-    h+='<div class="seccion-hechos"><span>'+(lista==='compras'?'Ya comprado':lista==='deseos'?'Conseguido':'Hecho')+' ('+hechos.length+')</span><button data-acc="limpiar">Borrar estos</button></div>';
-    h+=hechos.slice(0,30).map(fila).join('');
+    h+='<div class="seccion-hechos"><span>'+(lista==='compras'?'Ya comprado':lista==='deseos'?'Conseguido':lista==='orden'?'Tratado':'Hecho')+' ('+hechos.length+')</span><button data-acc="limpiar">Borrar estos</button></div>';
+    h+=hechos.slice(0,30).map(function(it){return fila(it,0);}).join('');
   }
   $('#lista').innerHTML=h;
 }
-function fila(it){
+function fila(it,num){
   var meta=[];
   if(it.quien)meta.push(esc(it.quien));
   meta.push(hace(it.creado));
   if(it.recordar&&!it.hecho){var pas=new Date(it.recordar)<new Date();meta.push('<span class="rec'+(pas?' pasado':'')+'">⏰ '+fechaRec(it.recordar)+'</span>');}
   return '<div class="item'+(it.hecho?' hecho':'')+'">'
     +'<button class="check" data-acc="check" data-id="'+it.id+'" aria-label="Marcar">'+(it.hecho?'✓':'')+'</button>'
-    +'<div class="cuerpo"><div class="txt">'+esc(it.texto)+'</div><div class="meta">'+meta.join('<span>·</span>')+'</div></div>'
+    +'<div class="cuerpo"><div class="txt">'+(num?'<span class="num">'+num+'.</span> ':'')+esc(it.texto)+'</div><div class="meta">'+meta.join('<span>·</span>')+'</div></div>'
     +'<div class="acc">'
       +(it.hecho?'':'<button data-acc="rec" data-id="'+it.id+'" aria-label="Recordatorio">⏰</button>')
       +'<button data-acc="borrar" data-id="'+it.id+'" aria-label="Borrar">✕</button>'
@@ -354,7 +357,7 @@ async function anadir(){
   var r=await db.from('familia_items').insert(fila).select().single();
   if(r.error){items=items.filter(function(i){return i!==tmp;});render();toast('No se pudo guardar, revisa la conexión');$('#nuevo').value=txt;return;}
   items=items.map(function(i){return i===tmp?r.data:i;});cachear();render();avisarCambio();
-  var verbo=lista==='compras'?'añadió a la compra':lista==='deseos'?'quiere':'apuntó';
+  var verbo=lista==='compras'?'añadió a la compra':lista==='deseos'?'quiere':lista==='orden'?'añadió al orden del día':'apuntó';
   push(yo+' '+verbo,txt+(fila.recordar?' (⏰ '+fechaRec(fila.recordar)+')':''));
 }
 $('#btnAdd').addEventListener('click',anadir);
