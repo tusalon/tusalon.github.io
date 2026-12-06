@@ -308,6 +308,7 @@
     <button class="pill pill-suave" id="btnReunion">Solicitar reunión</button>
     <button class="pill pill-suave" id="btnCopiar">Copiar resumen</button>
     <button class="pill pill-suave" id="btnNotif">Activar avisos</button>
+    <button class="pill pill-suave" id="btnProbar" style="display:none">Probar aviso</button>
     <button class="pill pill-suave" id="btnSalir">Cerrar sesión</button>
   </div>
   <div class="nota-pie">Sincronizado en la nube: lo que marques aquí se ve al instante en los demás aparatos.</div>
@@ -824,30 +825,43 @@ function pushAviso(texto){
   llamarPush({accion:'avisar',titulo:(q?q+' · ':'')+'Planificador LR',cuerpo:texto,excepto:miEndpoint}).catch(function(){});
 }
 function b64aU8(b){var p='='.repeat((4-b.length%4)%4),s=atob((b+p).replace(/-/g,'+').replace(/_/g,'/')),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u;}
+var K_ENDPOINT='planificador-endpoint-v1';
+function esWebView(){return/; wv\)|FBAN|FBAV|Instagram|WhatsApp/i.test(navigator.userAgent);}
+async function registrarSub(sub){
+  var previo=null;try{previo=localStorage.getItem(K_ENDPOINT);}catch(e){}
+  var r=await llamarPush({accion:'suscribir',sub:sub.toJSON(),quien:quien(),reemplaza:previo});
+  if(r.error)throw new Error(r.error);
+  miEndpoint=sub.endpoint;try{localStorage.setItem(K_ENDPOINT,sub.endpoint);}catch(e){}
+}
+async function suscribirse(){
+  var k=await llamarPush({accion:'clave'});
+  var reg=await navigator.serviceWorker.ready;
+  var sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64aU8(k.clave)});
+  await registrarSub(sub);
+}
 async function pintarBtnNotif(){
-  var b=$('#btnNotif'),banner=$('#bannerPush');
-  var activo=false;
-  if(pushPosible()){
-    try{
-      var reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
-      if(sub&&Notification.permission==='granted'){
-        activo=true;miEndpoint=sub.endpoint;
-        llamarPush({accion:'suscribir',sub:sub.toJSON(),quien:quien()}).catch(function(){});
-      }
-    }catch(e){}
+  var b=$('#btnNotif'),banner=$('#bannerPush'),activo=false;
+  if(pushPosible()&&Notification.permission==='granted'){
+    /* con el permiso ya dado, se (re)suscribe solo, sin volver a preguntar */
+    try{await suscribirse();activo=true;}catch(e){}
   }
   b.textContent=activo?'Avisos activados':'Activar avisos';
+  $('#btnProbar').style.display=activo?'':'none';
   banner.style.display=activo?'none':'';
-  $('#bannerPushTxt').innerHTML=esIOS()&&!instalada()
+  $('#bannerPushTxt').innerHTML=esWebView()
+    ?'Estás viendo el Planificador dentro de otra app y aquí no llegan avisos. Ábrelo en <b>Chrome</b> (Android) o <b>Safari</b> (iPhone).'
+    :esIOS()&&!instalada()
     ?'Para recibir avisos en iPhone: toca <b>Compartir</b> → <b>Añadir a pantalla de inicio</b>, abre el Planificador desde ese icono y toca «Activar».'
     :'Activa los avisos en este teléfono para enterarte cuando los demás escriban algo y 1 hora antes de cada reunión.';
 }
 async function activarPush(){
+  if(esWebView()){toast('Ábrelo en Chrome o Safari para recibir avisos');return;}
   if(!pushPosible()){toast(esIOS()?'En iPhone: primero añade el Planificador a la pantalla de inicio':'Este navegador no admite avisos');return;}
   if(miEndpoint){
     if(!confirm('¿Dejar de recibir avisos en este teléfono?'))return;
     try{var reg0=await navigator.serviceWorker.ready,s0=await reg0.pushManager.getSubscription();if(s0){await llamarPush({accion:'desuscribir',endpoint:s0.endpoint});await s0.unsubscribe();}}catch(e){}
-    miEndpoint=null;pintarBtnNotif();toast('Avisos desactivados');return;
+    miEndpoint=null;try{localStorage.removeItem(K_ENDPOINT);}catch(e){}
+    pintarBtnNotif();toast('Avisos desactivados');return;
   }
   if(!quien()){
     var n=(prompt('¿Quién eres? (así los demás saben quién escribió)','')||'').trim();
@@ -855,15 +869,19 @@ async function activarPush(){
   }
   var perm=await Notification.requestPermission();
   if(perm!=='granted'){toast('Avisos no permitidos: actívalos en los ajustes del teléfono');return;}
-  try{
-    var k=await llamarPush({accion:'clave'});
-    var reg=await navigator.serviceWorker.ready;
-    var sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64aU8(k.clave)});
-    var r=await llamarPush({accion:'suscribir',sub:sub.toJSON(),quien:quien()});
-    if(r.error)throw new Error(r.error);
-    miEndpoint=sub.endpoint;pintarBtnNotif();toast('Avisos activados en este teléfono');
-  }catch(e){toast('No se pudieron activar los avisos');}
+  try{await suscribirse();pintarBtnNotif();toast('Avisos activados. Toca «Probar aviso» para comprobarlo');}
+  catch(e){toast('No se pudieron activar los avisos');}
 }
+async function probarAviso(){
+  if(!miEndpoint){toast('Primero activa los avisos');return;}
+  try{
+    var r=await llamarPush({accion:'probar',endpoint:miEndpoint});
+    if(r.enviados>0)toast('Aviso enviado: debería llegarte en unos segundos');
+    else if(r.suscritos===0){miEndpoint=null;pintarBtnNotif();toast('Este teléfono no estaba registrado; vuelve a activar');}
+    else toast('El servicio de avisos lo rechazó ('+((r.detalle&&r.detalle[0]&&r.detalle[0].estado)||'?')+')');
+  }catch(e){toast('Sin conexión');}
+}
+$('#btnProbar').addEventListener('click',probarAviso);
 $('#btnNotif').addEventListener('click',activarPush);
 $('#btnBannerPush').addEventListener('click',activarPush);
 
