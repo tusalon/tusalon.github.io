@@ -261,6 +261,7 @@
 
 <div class="contenedor" id="appCuerpo" style="display:none">
 
+  <div class="reunion vidrio" id="bannerPush" style="display:none"><div class="ico">🔔</div><div class="info"><div class="cuando-reu" id="bannerPushTxt"></div></div><button class="pill pill-negra btn" id="btnBannerPush">Activar</button></div>
   <div id="zonaReu"></div>
 
   <div class="metricas">
@@ -461,7 +462,9 @@ async function validarPin(pin){
   if(r.error)throw r.error;
   return r.data===true;
 }
+var pinActual=null;
 function entrarApp(pin){
+  pinActual=pin;
   db=window.supabase.createClient(SB_URL,SB_KEY,{global:{headers:{'x-pin':pin}}});
   try{localStorage.setItem(PIN_GUARDADO,pin);}catch(e){}
   $('#gate').classList.add('oculto');
@@ -541,7 +544,7 @@ function iniciar(){
       if(eventos.some(function(e){return e.id===p.new.id;}))return;
       eventos.unshift(p.new);
       cachear();render();renderAct();
-      if(document.visibilityState!=='visible'&&'Notification'in window&&Notification.permission==='granted'){
+      if(!miEndpoint&&document.visibilityState!=='visible'&&'Notification'in window&&Notification.permission==='granted'){
         try{new Notification('Planificador LR · RservasRoma',{body:p.new.texto});}catch(e){}
       }
     })
@@ -574,6 +577,7 @@ async function registrar(tipo,texto){
   eventos.unshift(ev);render();renderAct();
   var r=await db.from('planificador_eventos').insert({tipo:tipo,texto:texto}).select().single();
   if(!r.error){ev.id=r.data.id;ev.cuando=r.data.cuando;cachear();}
+  pushAviso(texto);
 }
 
 function ultimoVisto(){return localStorage.getItem(VISTO)||'1970-01-01';}
@@ -802,19 +806,66 @@ $('#btnLimpiarAct').addEventListener('click',async function(){
   eventos=[];cachear();render();renderAct();
 });
 
-/* ---------- avisos ---------- */
-function pintarBtnNotif(){
-  var b=$('#btnNotif');
-  if(!('Notification'in window)){b.style.display='none';return;}
-  b.textContent=Notification.permission==='granted'?'Avisos activados':'Activar avisos';
+/* ---------- avisos push ---------- */
+var FN_PUSH=SB_URL+'/functions/v1/planificador-push';
+var K_QUIEN='planificador-quien-v1';
+var miEndpoint=null;
+function pushPosible(){return'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;}
+function esIOS(){return/iphone|ipad|ipod/i.test(navigator.userAgent);}
+function instalada(){return window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;}
+async function llamarPush(cuerpo){
+  var r=await fetch(FN_PUSH,{method:'POST',headers:{'Content-Type':'application/json','x-pin':pinActual},body:JSON.stringify(cuerpo)});
+  return r.json();
 }
-$('#btnNotif').addEventListener('click',async function(){
-  if(!('Notification'in window))return;
-  if(Notification.permission==='granted'){toast('Los avisos ya están activados');return;}
-  var r=await Notification.requestPermission();
-  pintarBtnNotif();
-  toast(r==='granted'?'Avisos activados':'Avisos no permitidos');
-});
+function quien(){try{return localStorage.getItem(K_QUIEN)||'';}catch(e){return'';}}
+function pushAviso(texto){
+  if(!pinActual)return;
+  var q=quien();
+  llamarPush({accion:'avisar',titulo:(q?q+' · ':'')+'Planificador LR',cuerpo:texto,excepto:miEndpoint}).catch(function(){});
+}
+function b64aU8(b){var p='='.repeat((4-b.length%4)%4),s=atob((b+p).replace(/-/g,'+').replace(/_/g,'/')),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u;}
+async function pintarBtnNotif(){
+  var b=$('#btnNotif'),banner=$('#bannerPush');
+  var activo=false;
+  if(pushPosible()){
+    try{
+      var reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
+      if(sub&&Notification.permission==='granted'){
+        activo=true;miEndpoint=sub.endpoint;
+        llamarPush({accion:'suscribir',sub:sub.toJSON(),quien:quien()}).catch(function(){});
+      }
+    }catch(e){}
+  }
+  b.textContent=activo?'Avisos activados':'Activar avisos';
+  banner.style.display=activo?'none':'';
+  $('#bannerPushTxt').innerHTML=esIOS()&&!instalada()
+    ?'Para recibir avisos en iPhone: toca <b>Compartir</b> → <b>Añadir a pantalla de inicio</b>, abre el Planificador desde ese icono y toca «Activar».'
+    :'Activa los avisos en este teléfono para enterarte cuando los demás escriban algo y 1 hora antes de cada reunión.';
+}
+async function activarPush(){
+  if(!pushPosible()){toast(esIOS()?'En iPhone: primero añade el Planificador a la pantalla de inicio':'Este navegador no admite avisos');return;}
+  if(miEndpoint){
+    if(!confirm('¿Dejar de recibir avisos en este teléfono?'))return;
+    try{var reg0=await navigator.serviceWorker.ready,s0=await reg0.pushManager.getSubscription();if(s0){await llamarPush({accion:'desuscribir',endpoint:s0.endpoint});await s0.unsubscribe();}}catch(e){}
+    miEndpoint=null;pintarBtnNotif();toast('Avisos desactivados');return;
+  }
+  if(!quien()){
+    var n=(prompt('¿Quién eres? (así los demás saben quién escribió)','')||'').trim();
+    if(n){try{localStorage.setItem(K_QUIEN,n.slice(0,30));}catch(e){}}
+  }
+  var perm=await Notification.requestPermission();
+  if(perm!=='granted'){toast('Avisos no permitidos: actívalos en los ajustes del teléfono');return;}
+  try{
+    var k=await llamarPush({accion:'clave'});
+    var reg=await navigator.serviceWorker.ready;
+    var sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64aU8(k.clave)});
+    var r=await llamarPush({accion:'suscribir',sub:sub.toJSON(),quien:quien()});
+    if(r.error)throw new Error(r.error);
+    miEndpoint=sub.endpoint;pintarBtnNotif();toast('Avisos activados en este teléfono');
+  }catch(e){toast('No se pudieron activar los avisos');}
+}
+$('#btnNotif').addEventListener('click',activarPush);
+$('#btnBannerPush').addEventListener('click',activarPush);
 
 /* ---------- reuniones ---------- */
 function fechaHoraReu(iso){
@@ -844,7 +895,7 @@ function avisarReuniones(){
       avisadas[r.id]=true;cambio=true;
       var msg='Reunión en '+Math.max(1,Math.round(falta/60000))+' min: '+r.motivo;
       toast(msg);
-      if('Notification'in window&&Notification.permission==='granted'){try{new Notification('Planificador LR · RservasRoma',{body:msg});}catch(e){}}
+      if(!miEndpoint&&'Notification'in window&&Notification.permission==='granted'){try{new Notification('Planificador LR · RservasRoma',{body:msg});}catch(e){}}
     }
   });
   if(cambio){try{localStorage.setItem(AVISADAS,JSON.stringify(avisadas));}catch(e){}renderReu();}
