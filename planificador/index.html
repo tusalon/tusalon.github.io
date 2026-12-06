@@ -162,7 +162,7 @@
   .modal h3{font-size:26px;letter-spacing:-.012em;margin-bottom:16px}
   .campo{margin-bottom:14px}
   .campo label{display:block;margin-bottom:6px}
-  .campo input[type=text],.campo input[type=date],.campo textarea,.campo select{width:100%;border-radius:var(--radio);padding:12px 14px;outline:none;appearance:none}
+  .campo input[type=text],.campo input[type=date],.campo input[type=datetime-local],.campo textarea,.campo select{width:100%;border-radius:var(--radio);padding:12px 14px;outline:none;appearance:none}
   .campo textarea{min-height:88px;resize:vertical;border-radius:1.25rem}
   .fila2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .seg{display:flex;gap:8px}
@@ -191,6 +191,16 @@
   .evento.ev-revision .marca-ev{background:var(--turquesa)}
   .evento.ev-nuevo .marca-ev{background:var(--oro)}
   .evento .cuando{font-size:11px;color:var(--texto-3);margin-top:3px}
+
+  /* ---------- reuniones ---------- */
+  .reunion{border-radius:1.6rem;padding:14px 16px;margin-bottom:18px;display:flex;align-items:center;gap:12px}
+  .reunion .ico{width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--oro-texto);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px}
+  .reunion .info{flex:1;min-width:0}
+  .reunion .motivo{font-size:14px;font-weight:620;letter-spacing:-.012em}
+  .reunion .cuando-reu{font-size:12px;color:var(--texto-2);margin-top:2px;font-variant-numeric:tabular-nums}
+  .reunion .quitar{width:30px;height:30px;border-radius:999px;color:var(--texto-3);font-size:13px;display:flex;align-items:center;justify-content:center}
+  .reunion .quitar:hover{background:rgb(255 255 255/.7)}
+  .reunion.pronto{box-shadow:0 0 0 2px var(--oro),0 8px 32px rgb(20 30 50/.14)}
 
   .toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%) translateY(14px);background:var(--texto);color:#f4f1e8;padding:12px 20px;border-radius:999px;font-size:13px;font-weight:500;opacity:0;transition:all .25s var(--curva);z-index:60;pointer-events:none;max-width:90vw;text-align:center;box-shadow:0 14px 24px -12px rgb(11 11 12/.55)}
   .toast.ver{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -227,6 +237,8 @@
 </div>
 
 <div class="contenedor" id="appCuerpo" style="display:none">
+
+  <div id="zonaReu"></div>
 
   <div class="metricas">
     <div class="metrica vidrio aparece"><b id="stPend">–</b><span class="etiqueta">Por hacer</span></div>
@@ -269,6 +281,7 @@
   </div>
 
   <div class="herr">
+    <button class="pill pill-suave" id="btnReunion">Solicitar reunión</button>
     <button class="pill pill-suave" id="btnCopiar">Copiar resumen</button>
     <button class="pill pill-suave" id="btnNotif">Activar avisos</button>
     <button class="pill pill-suave" id="btnSalir">Cerrar sesión</button>
@@ -319,6 +332,32 @@
   </div>
 </div>
 
+<!-- Modal reunión -->
+<div class="velo" id="veloReu">
+  <div class="modal vidrio-fuerte">
+    <h3 class="serif">Solicitar reunión</h3>
+    <div class="campo">
+      <label class="etiqueta">Quién la pide</label>
+      <div class="seg" id="segReu">
+        <button class="pill pill-suave sel" data-v="lr">LR Pro Line</button>
+        <button class="pill pill-suave" data-v="rs">RservasRoma</button>
+      </div>
+    </div>
+    <div class="campo">
+      <label class="etiqueta">Motivo</label>
+      <input class="hundido" type="text" id="rMotivo" maxlength="200" placeholder="De qué vamos a hablar">
+    </div>
+    <div class="campo">
+      <label class="etiqueta">Día y hora</label>
+      <input class="hundido" type="datetime-local" id="rCuando">
+    </div>
+    <div class="pie">
+      <button class="pill pill-suave btn-cancelar" id="btnReuCancelar">Cancelar</button>
+      <button class="pill pill-negra btn-guardar" id="btnReuGuardar">Solicitar</button>
+    </div>
+  </div>
+</div>
+
 <!-- Panel actividad -->
 <div class="panel-act" id="panelAct">
   <div class="cab">
@@ -345,7 +384,8 @@ var CACHE='planificador-lr-rservas-v2';
 var VISTO='planificador-visto-v2';
 var PIN_GUARDADO='planificador-pin-v1';
 
-var db=null,items=[],eventos=[],cargado=false;
+var db=null,items=[],eventos=[],reuniones=[],cargado=false;
+var AVISADAS='planificador-reu-avisadas-v1';
 var filtro='activos',busqueda='';
 var NOMBRES={lr:'LR Pro Line',rs:'RservasRoma'};
 var ESTADOS={'por-hacer':'Por hacer','en-revision':'En revisión','cumplido':'Cumplido'};
@@ -424,15 +464,16 @@ $('#btnSalir')&&$('#btnSalir').addEventListener('click',function(){
 });
 
 /* ================= APP ================= */
-function cachear(){try{localStorage.setItem(CACHE,JSON.stringify({items:items,eventos:eventos}));}catch(e){}}
-function desdeCache(){try{var d=JSON.parse(localStorage.getItem(CACHE));if(d&&Array.isArray(d.items)){items=d.items;eventos=d.eventos||[];return true;}}catch(e){}return false;}
+function cachear(){try{localStorage.setItem(CACHE,JSON.stringify({items:items,eventos:eventos,reuniones:reuniones}));}catch(e){}}
+function desdeCache(){try{var d=JSON.parse(localStorage.getItem(CACHE));if(d&&Array.isArray(d.items)){items=d.items;eventos=d.eventos||[];reuniones=d.reuniones||[];return true;}}catch(e){}return false;}
 
 async function cargar(){
   try{
     var r1=await db.from('planificador_items').select('*');
     var r2=await db.from('planificador_eventos').select('*').order('cuando',{ascending:false}).limit(120);
-    if(r1.error||r2.error)throw(r1.error||r2.error);
-    items=r1.data;eventos=r2.data;cargado=true;
+    var r3=await db.from('planificador_reuniones').select('*').order('cuando',{ascending:true});
+    if(r1.error||r2.error||r3.error)throw(r1.error||r2.error||r3.error);
+    items=r1.data;eventos=r2.data;reuniones=r3.data;cargado=true;
     setCon(true,'En línea · sincronizado');
     cachear();render();
   }catch(e){
@@ -457,12 +498,20 @@ function iniciar(){
         try{new Notification('Planificador LR · RservasRoma',{body:p.new.texto});}catch(e){}
       }
     })
+    .on('postgres_changes',{event:'*',schema:'public',table:'planificador_reuniones'},function(p){
+      if(p.eventType==='INSERT'){if(!reuniones.some(function(r){return r.id===p.new.id;}))reuniones.push(p.new);}
+      else if(p.eventType==='DELETE'){reuniones=reuniones.filter(function(r){return r.id!==p.old.id;});}
+      reuniones.sort(function(a,b){return a.cuando<b.cuando?-1:1;});
+      cachear();renderReu();
+    })
     .subscribe(function(st){
       if(st==='SUBSCRIBED')setCon(true,'En línea · sincronizado');
       else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')setCon(false,'Reconectando…');
     });
   pintarBtnNotif();
+  setInterval(avisarReuniones,30000);
   cargar().then(function(){
+    renderReu();avisarReuniones();
     var v=items.filter(vencida);
     if(v.length)setTimeout(function(){toast(v.length+' pendiente'+(v.length>1?'s':'')+' con fecha vencida');},700);
   });
@@ -646,6 +695,81 @@ $('#btnNotif').addEventListener('click',async function(){
   var r=await Notification.requestPermission();
   pintarBtnNotif();
   toast(r==='granted'?'Avisos activados':'Avisos no permitidos');
+});
+
+/* ---------- reuniones ---------- */
+function fechaHoraReu(iso){
+  var d=new Date(iso);
+  return d.toLocaleDateString('es',{weekday:'long',day:'numeric',month:'short'})+' · '+d.toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'});
+}
+function renderReu(){
+  var z=$('#zonaReu');if(!z)return;
+  var futuras=reuniones.filter(function(r){return new Date(r.cuando).getTime()>Date.now()-3600000;});
+  z.innerHTML=futuras.map(function(r){
+    var pronto=new Date(r.cuando).getTime()-Date.now()<=3600000;
+    return '<div class="reunion vidrio aparece'+(pronto?' pronto':'')+'">'
+      +'<div class="ico">📅</div>'
+      +'<div class="info"><div class="motivo">'+esc(r.motivo)+'</div>'
+      +'<div class="cuando-reu">'+fechaHoraReu(r.cuando)+' · pide '+NOMBRES[r.pide]+(pronto?' · en menos de 1 h':'')+'</div></div>'
+      +'<button class="quitar" data-reu="'+r.id+'" aria-label="Quitar">✕</button>'
+    +'</div>';
+  }).join('');
+}
+function avisarReuniones(){
+  var avisadas={};
+  try{avisadas=JSON.parse(localStorage.getItem(AVISADAS))||{};}catch(e){}
+  var cambio=false;
+  reuniones.forEach(function(r){
+    var falta=new Date(r.cuando).getTime()-Date.now();
+    if(falta>0&&falta<=3600000&&!avisadas[r.id]){
+      avisadas[r.id]=true;cambio=true;
+      var msg='Reunión en '+Math.max(1,Math.round(falta/60000))+' min: '+r.motivo;
+      toast(msg);
+      if('Notification'in window&&Notification.permission==='granted'){try{new Notification('Planificador LR · RservasRoma',{body:msg});}catch(e){}}
+    }
+  });
+  if(cambio){try{localStorage.setItem(AVISADAS,JSON.stringify(avisadas));}catch(e){}renderReu();}
+}
+document.addEventListener('click',async function(e){
+  var btn=e.target.closest('[data-reu]');if(!btn)return;
+  var r=reuniones.find(function(x){return x.id===btn.dataset.reu;});if(!r)return;
+  if(!confirm('¿Quitar la reunión «'+r.motivo+'»? Se quita para todos.'))return;
+  var res=await db.from('planificador_reuniones').delete().eq('id',r.id).select();
+  if(res.error||!res.data||!res.data.length){toast('No se pudo quitar');return;}
+  reuniones=reuniones.filter(function(x){return x.id!==r.id;});
+  registrar('otro','Reunión cancelada: «'+r.motivo+'»');
+  cachear();renderReu();toast('Reunión quitada');
+});
+var ladoReu='lr';
+document.querySelectorAll('#segReu button').forEach(function(b){b.addEventListener('click',function(){
+  ladoReu=b.dataset.v;
+  document.querySelectorAll('#segReu button').forEach(function(x){x.classList.toggle('sel',x.dataset.v===ladoReu);});
+});});
+$('#btnReunion').addEventListener('click',function(){
+  $('#rMotivo').value='';
+  var d=new Date(Date.now()+26*3600000);d.setMinutes(0,0,0);
+  $('#rCuando').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'T'+String(d.getHours()).padStart(2,'0')+':00';
+  $('#veloReu').classList.add('abierto');
+  setTimeout(function(){$('#rMotivo').focus();},80);
+});
+$('#btnReuCancelar').addEventListener('click',function(){$('#veloReu').classList.remove('abierto');});
+$('#veloReu').addEventListener('click',function(e){if(e.target===e.currentTarget)$('#veloReu').classList.remove('abierto');});
+$('#btnReuGuardar').addEventListener('click',async function(){
+  var motivo=$('#rMotivo').value.trim(),cuando=$('#rCuando').value;
+  if(!motivo){toast('Escribe el motivo');$('#rMotivo').focus();return;}
+  if(!cuando||new Date(cuando).getTime()<=Date.now()){toast('Pon un día y hora futuros');return;}
+  var btn=$('#btnReuGuardar');btn.disabled=true;
+  try{
+    var r=await db.from('planificador_reuniones').insert({motivo:motivo,cuando:new Date(cuando).toISOString(),pide:ladoReu}).select().single();
+    if(r.error)throw r.error;
+    if(!reuniones.some(function(x){return x.id===r.data.id;}))reuniones.push(r.data);
+    reuniones.sort(function(a,b){return a.cuando<b.cuando?-1:1;});
+    registrar('nuevo',NOMBRES[ladoReu]+' solicita reunión el '+fechaHoraReu(r.data.cuando)+': «'+motivo+'»');
+    cachear();renderReu();
+    $('#veloReu').classList.remove('abierto');
+    toast('Reunión solicitada; avisará 1 h antes');
+  }catch(e){toast('No se pudo guardar, revisa la conexión');}
+  btn.disabled=false;
 });
 
 /* ---------- copiar resumen ---------- */
