@@ -124,7 +124,8 @@
   .item{border-radius:1.6rem;padding:16px;margin-bottom:12px;position:relative}
   .item.e-cumplido{opacity:.7}
   .item.e-cumplido .titulo{color:var(--texto-3);text-decoration:line-through}
-  .item .titulo{font-size:15px;font-weight:620;line-height:1.4;padding-right:32px;letter-spacing:-.024em}
+  .item .titulo{font-size:15px;font-weight:620;line-height:1.4;padding-right:32px;letter-spacing:-.024em;cursor:pointer}
+  .t-notas{background:rgb(255 255 255/.6);color:var(--texto-2);border:1px solid rgb(11 11 12/.1)}
   .item .detalle{font-size:13px;color:var(--texto-2);margin-top:5px;line-height:1.55;white-space:pre-wrap}
   .item .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px;align-items:center}
   .tag{font-size:11px;font-weight:600;padding:4px 10px;border-radius:999px}
@@ -191,6 +192,28 @@
   .evento.ev-revision .marca-ev{background:var(--turquesa)}
   .evento.ev-nuevo .marca-ev{background:var(--oro)}
   .evento .cuando{font-size:11px;color:var(--texto-3);margin-top:3px}
+
+  /* ---------- detalle de tarea ---------- */
+  .panel-act .cab .volver{width:36px;height:36px;border-radius:999px;font-size:15px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .det-cab-tit{font-size:19px !important;line-height:1.3}
+  .det-info{max-width:620px;margin:0 auto;width:100%;padding:16px 16px 0}
+  .det-info .detalle-txt{font-size:13px;color:var(--texto-2);line-height:1.55;white-space:pre-wrap;margin-top:8px}
+  .nota{border-radius:1.25rem;padding:12px 15px;margin-bottom:9px;font-size:13.5px;line-height:1.5;position:relative}
+  .nota .tipo-nota{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.14em;margin-bottom:3px}
+  .nota.n-pregunta .tipo-nota{color:var(--oro-texto)}
+  .nota.n-avance .tipo-nota{color:var(--turquesa-texto)}
+  .nota.n-pregunta{border-left:3px solid var(--oro)}
+  .nota.n-avance{border-left:3px solid var(--turquesa)}
+  .nota .cuando{font-size:11px;color:var(--texto-3);margin-top:4px}
+  .nota .quitar-nota{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:999px;color:var(--texto-3);font-size:11px}
+  .nota .quitar-nota:hover{background:rgb(20 30 50/.06)}
+  .det-pie{background:rgb(255 255 255/.6);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-top:1px solid rgb(255 255 255/.5);padding:12px 16px 16px}
+  .det-pie-in{max-width:620px;margin:0 auto}
+  .det-pie .seg{margin-bottom:10px}
+  .det-pie .seg button{padding:9px 6px;font-size:12.5px}
+  .det-fila{display:flex;gap:8px}
+  .det-fila input{flex:1;border-radius:999px;padding:11px 16px;outline:none}
+  .det-fila button{padding:11px 18px;font-size:13.5px}
 
   /* ---------- reuniones ---------- */
   .reunion{border-radius:1.6rem;padding:14px 16px;margin-bottom:18px;display:flex;align-items:center;gap:12px}
@@ -358,6 +381,28 @@
   </div>
 </div>
 
+<!-- Panel detalle de tarea -->
+<div class="panel-act" id="panelItem">
+  <div class="cab">
+    <button class="pill pill-suave volver" id="btnVolverDet">←</button>
+    <h2 class="serif det-cab-tit" id="detTitulo"></h2>
+  </div>
+  <div class="det-info" id="detInfo"></div>
+  <div class="lista" id="listaNotas"></div>
+  <div class="det-pie">
+    <div class="det-pie-in">
+      <div class="seg" id="segNota">
+        <button class="pill pill-suave sel" data-v="avance">Avance</button>
+        <button class="pill pill-suave" data-v="pregunta">Pregunta</button>
+      </div>
+      <div class="det-fila">
+        <input class="hundido" type="text" id="nTexto" maxlength="500" placeholder="Esto va por aquí, falta…">
+        <button class="pill pill-negra" id="btnNotaAdd">Añadir</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Panel actividad -->
 <div class="panel-act" id="panelAct">
   <div class="cab">
@@ -384,7 +429,8 @@ var CACHE='planificador-lr-rservas-v2';
 var VISTO='planificador-visto-v2';
 var PIN_GUARDADO='planificador-pin-v1';
 
-var db=null,items=[],eventos=[],reuniones=[],cargado=false;
+var db=null,items=[],eventos=[],reuniones=[],notas=[],cargado=false;
+var detalleId=null;
 var AVISADAS='planificador-reu-avisadas-v1';
 var filtro='activos',busqueda='';
 var NOMBRES={lr:'LR Pro Line',rs:'RservasRoma'};
@@ -464,16 +510,17 @@ $('#btnSalir')&&$('#btnSalir').addEventListener('click',function(){
 });
 
 /* ================= APP ================= */
-function cachear(){try{localStorage.setItem(CACHE,JSON.stringify({items:items,eventos:eventos,reuniones:reuniones}));}catch(e){}}
-function desdeCache(){try{var d=JSON.parse(localStorage.getItem(CACHE));if(d&&Array.isArray(d.items)){items=d.items;eventos=d.eventos||[];reuniones=d.reuniones||[];return true;}}catch(e){}return false;}
+function cachear(){try{localStorage.setItem(CACHE,JSON.stringify({items:items,eventos:eventos,reuniones:reuniones,notas:notas}));}catch(e){}}
+function desdeCache(){try{var d=JSON.parse(localStorage.getItem(CACHE));if(d&&Array.isArray(d.items)){items=d.items;eventos=d.eventos||[];reuniones=d.reuniones||[];notas=d.notas||[];return true;}}catch(e){}return false;}
 
 async function cargar(){
   try{
     var r1=await db.from('planificador_items').select('*');
     var r2=await db.from('planificador_eventos').select('*').order('cuando',{ascending:false}).limit(120);
     var r3=await db.from('planificador_reuniones').select('*').order('cuando',{ascending:true});
-    if(r1.error||r2.error||r3.error)throw(r1.error||r2.error||r3.error);
-    items=r1.data;eventos=r2.data;reuniones=r3.data;cargado=true;
+    var r4=await db.from('planificador_notas').select('*').order('cuando',{ascending:true});
+    if(r1.error||r2.error||r3.error||r4.error)throw(r1.error||r2.error||r3.error||r4.error);
+    items=r1.data;eventos=r2.data;reuniones=r3.data;notas=r4.data;cargado=true;
     setCon(true,'En línea · sincronizado');
     cachear();render();
   }catch(e){
@@ -497,6 +544,11 @@ function iniciar(){
       if(document.visibilityState!=='visible'&&'Notification'in window&&Notification.permission==='granted'){
         try{new Notification('Planificador LR · RservasRoma',{body:p.new.texto});}catch(e){}
       }
+    })
+    .on('postgres_changes',{event:'*',schema:'public',table:'planificador_notas'},function(p){
+      if(p.eventType==='INSERT'){if(!notas.some(function(n){return n.id===p.new.id;}))notas.push(p.new);}
+      else if(p.eventType==='DELETE'){notas=notas.filter(function(n){return n.id!==p.old.id;});}
+      cachear();render();if(detalleId)renderDetalle();
     })
     .on('postgres_changes',{event:'*',schema:'public',table:'planificador_reuniones'},function(p){
       if(p.eventType==='INSERT'){if(!reuniones.some(function(r){return r.id===p.new.id;}))reuniones.push(p.new);}
@@ -563,14 +615,17 @@ function plantilla(it){
   if(it.estado==='por-hacer')acc='<button class="btn pill pill-suave" data-acc="revision" data-id="'+it.id+'">A revisión</button><button class="btn pill pill-negra" data-acc="cumplir" data-id="'+it.id+'">Marcar cumplido</button>';
   else if(it.estado==='en-revision')acc='<button class="btn pill pill-negra" data-acc="cumplir" data-id="'+it.id+'">Se cumplió</button><button class="btn pill pill-suave" data-acc="volver" data-id="'+it.id+'">Volver a por hacer</button>';
   else acc='<button class="btn pill pill-suave" data-acc="reabrir" data-id="'+it.id+'">Reabrir</button>';
+  var nn=notas.filter(function(n){return n.item_id===it.id;});
+  var nPreg=nn.filter(function(n){return n.tipo==='pregunta';}).length;
   return '<article class="item vidrio aparece e-'+it.estado+'">'
     +'<button class="editar" data-acc="editar" data-id="'+it.id+'" aria-label="Editar">'+LAPIZ+'</button>'
-    +'<div class="titulo">'+esc(it.titulo)+'</div>'
+    +'<div class="titulo" data-acc="ver" data-id="'+it.id+'">'+esc(it.titulo)+'</div>'
     +(it.detalle?'<div class="detalle">'+esc(it.detalle)+'</div>':'')
     +'<div class="meta">'
       +'<span class="tag t-estado '+it.estado+'">'+ESTADOS[it.estado]+'</span>'
       +'<span class="tag t-pri '+it.prioridad+'">'+PRIORIDADES[it.prioridad]+'</span>'
       +(it.fecha?'<span class="tag t-fecha'+(venc?' vencida':'')+'">'+(venc?'Venció ':'')+fechaCorta(it.fecha)+'</span>':'')
+      +(nn.length?'<span class="tag t-notas">'+nn.length+' nota'+(nn.length>1?'s':'')+(nPreg?' · '+nPreg+' ?':'')+'</span>':'')
     +'</div>'
     +'<div class="acciones">'+acc+'</div>'
   +'</article>';
@@ -597,6 +652,70 @@ document.addEventListener('click',function(e){
   else if(acc==='revision')cambiarEstado(id,'en-revision');
   else if(acc==='volver'||acc==='reabrir')cambiarEstado(id,'por-hacer');
   else if(acc==='editar')abrirModal(id);
+  else if(acc==='ver')abrirDetalle(id);
+});
+
+/* ---------- detalle: preguntas y avances ---------- */
+var tipoNota='avance';
+function notasDe(id){return notas.filter(function(n){return n.item_id===id;});}
+function abrirDetalle(id){
+  detalleId=id;tipoNota='avance';
+  document.querySelectorAll('#segNota button').forEach(function(x){x.classList.toggle('sel',x.dataset.v==='avance');});
+  $('#nTexto').value='';
+  renderDetalle();
+  $('#panelItem').classList.add('abierto');
+}
+function renderDetalle(){
+  var it=porId(detalleId);if(!it){$('#panelItem').classList.remove('abierto');return;}
+  $('#detTitulo').textContent=it.titulo;
+  $('#detInfo').innerHTML='<div class="meta" style="display:flex;gap:6px;flex-wrap:wrap">'
+    +'<span class="tag t-estado '+it.estado+'">'+ESTADOS[it.estado]+'</span>'
+    +'<span class="tag t-pri '+it.prioridad+'">'+PRIORIDADES[it.prioridad]+'</span>'
+    +(it.fecha?'<span class="tag t-fecha">'+fechaCorta(it.fecha)+'</span>':'')
+    +'</div>'
+    +(it.detalle?'<div class="detalle-txt">'+esc(it.detalle)+'</div>':'');
+  var nn=notasDe(detalleId);
+  $('#listaNotas').innerHTML=nn.length?nn.map(function(n){
+    return '<div class="nota vidrio n-'+esc(n.tipo)+'">'
+      +'<button class="quitar-nota" data-nota="'+n.id+'" aria-label="Borrar">✕</button>'
+      +'<div class="tipo-nota">'+(n.tipo==='pregunta'?'Pregunta':'Avance')+'</div>'
+      +esc(n.texto)
+      +'<div class="cuando">'+cuandoTexto(n.cuando)+'</div>'
+    +'</div>';
+  }).join(''):'<div class="vacio">Sin preguntas ni avances todavía</div>';
+}
+$('#btnVolverDet').addEventListener('click',function(){detalleId=null;$('#panelItem').classList.remove('abierto');});
+document.querySelectorAll('#segNota button').forEach(function(b){b.addEventListener('click',function(){
+  tipoNota=b.dataset.v;
+  document.querySelectorAll('#segNota button').forEach(function(x){x.classList.toggle('sel',x.dataset.v===tipoNota);});
+  $('#nTexto').placeholder=tipoNota==='pregunta'?'¿Qué hay que aclarar?':'Esto va por aquí, falta…';
+  $('#nTexto').focus();
+});});
+async function agregarNota(){
+  var texto=$('#nTexto').value.trim();
+  if(!texto||!detalleId)return;
+  var it=porId(detalleId),btn=$('#btnNotaAdd');btn.disabled=true;
+  try{
+    var r=await db.from('planificador_notas').insert({item_id:detalleId,tipo:tipoNota,texto:texto}).select().single();
+    if(r.error)throw r.error;
+    if(!notas.some(function(n){return n.id===r.data.id;}))notas.push(r.data);
+    registrar('otro',(tipoNota==='pregunta'?'Pregunta':'Avance')+' en «'+it.titulo+'»: '+texto);
+    $('#nTexto').value='';
+    cachear();render();renderDetalle();
+    $('#listaNotas').scrollTop=$('#listaNotas').scrollHeight;
+  }catch(e){toast('No se pudo guardar, revisa la conexión');}
+  btn.disabled=false;
+}
+$('#btnNotaAdd').addEventListener('click',agregarNota);
+$('#nTexto').addEventListener('keydown',function(e){if(e.key==='Enter')agregarNota();});
+document.addEventListener('click',async function(e){
+  var btn=e.target.closest('[data-nota]');if(!btn)return;
+  var n=notas.find(function(x){return x.id===btn.dataset.nota;});if(!n)return;
+  if(!confirm('¿Borrar esta nota? Se borra para todos.'))return;
+  var r=await db.from('planificador_notas').delete().eq('id',n.id).select();
+  if(r.error||!r.data||!r.data.length){toast('No se pudo borrar');return;}
+  notas=notas.filter(function(x){return x.id!==n.id;});
+  cachear();render();renderDetalle();
 });
 
 /* ---------- modal ---------- */
