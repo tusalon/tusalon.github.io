@@ -2,7 +2,7 @@
    Estrategia: red primero con respaldo en caché, para que la app
    siempre esté al día pero abra también sin conexión. */
 'use strict';
-var CACHE = 'planificador-v7';
+var CACHE = 'planificador-v8';
 var BASE = ['./', './index.html', './icono.png', './manifest.json'];
 
 self.addEventListener('install', function (e) {

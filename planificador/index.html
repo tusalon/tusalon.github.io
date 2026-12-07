@@ -282,9 +282,10 @@
   .lsec .ldia b{width:84px;flex-shrink:0;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--texto-2)}
   .lsec .ldia span{flex:1}
   .ledit textarea{width:100%;min-height:120px;border-radius:1.25rem;padding:12px 14px;outline:none;resize:vertical;font-size:13.5px;line-height:1.5}
-  .lfila{display:grid;grid-template-columns:92px 104px 1fr 30px;gap:6px;margin-bottom:6px;align-items:center}
+  .lfila{display:grid;grid-template-columns:1fr 1fr 30px;gap:6px;margin-bottom:10px;align-items:center;padding-bottom:10px;border-bottom:1px solid rgb(11 11 12/.06)}
   .lfila select,.lfila input{width:100%;border-radius:999px;padding:9px 10px;outline:none;font-size:12.5px;appearance:none;min-width:0}
   .lfila button{width:30px;height:30px;border-radius:999px;color:var(--texto-3)}
+  .lsec .quien-sec{color:var(--oro-texto);font-weight:600}
   #panelLinea .lista{padding-bottom:30px}
   .c-estado.aprobar{background:rgb(166 30 30/.1);color:var(--rojo)}
   .c-estado.aprobado{background:rgb(79 184 201/.18);color:var(--turquesa-texto)}
@@ -1260,11 +1261,12 @@ function renderPanelLinea(){
   var sec=secOrdenada(L.secuencia);
   for(var d=0;d<7;d++){
     var del=sec.filter(function(x){return x.dia===d;});
-    h+='<div class="ldia vidrio"><b>'+DIAS[d]+'</b><span>'+(del.length?del.map(function(x){return FICO[x.formato]+' '+FORMATOS[x.formato]+' · '+esc(x.pilar||'');}).join('<br>'):'<span style="color:var(--texto-3)">Descanso</span>')+'</span></div>';
+    h+='<div class="ldia vidrio"><b>'+DIAS[d]+'</b><span>'+(del.length?del.map(function(x){return FICO[x.formato]+' '+FORMATOS[x.formato]+(x.quien?' · <span class="quien-sec">'+esc(x.quien)+'</span>':'')+'<br><span style="color:var(--texto-2)">'+esc(x.pilar||'')+'</span>';}).join('<br>'):'<span style="color:var(--texto-3)">Descanso</span>')+'</span></div>';
   }
   h+='</div>';
   h+='<div class="lsec"><h4>Tipos de contenido</h4><div class="ltxt vidrio">'+esc(L.tipos||'')+'</div></div>';
   h+='<div class="lsec"><h4>Estilo</h4><div class="ltxt vidrio">'+esc(L.estilo||'')+'</div></div>';
+  h+='<div class="lsec"><h4>Dirección de las distribuidoras</h4><div class="ltxt vidrio">'+esc(L.distribuidoras||'Sin definir todavía.')+'</div>'+'<button class="pill pill-suave" id="lCopiarDist" style="padding:10px 16px;font-size:12.5px;margin-top:8px">Copiar guía distribuidoras</button></div>';
   c.innerHTML=h;
   var yo=quien(),yaAprobe=yo&&ap.some(function(a){return a.quien.toLowerCase()===yo.toLowerCase();});
   $('#lAprobar').textContent=yaAprobe?'Ya la aprobaste':'Aprobar';
@@ -1282,8 +1284,9 @@ function filaSec(x){
   return '<div class="lfila">'
     +'<select class="hundido" data-k="dia">'+DIAS.map(function(n,i){return '<option value="'+i+'"'+(x.dia===i?' selected':'')+'>'+n+'</option>';}).join('')+'</select>'
     +'<select class="hundido" data-k="formato">'+Object.keys(FORMATOS).map(function(f){return '<option value="'+f+'"'+(x.formato===f?' selected':'')+'>'+FORMATOS[f]+'</option>';}).join('')+'</select>'
-    +'<input class="hundido" data-k="pilar" maxlength="80" value="'+esc(x.pilar||'')+'" placeholder="Tipo de contenido">'
-    +'<button data-quitarfila="1" aria-label="Quitar">✕</button></div>';
+    +'<button data-quitarfila="1" aria-label="Quitar">✕</button>'
+    +'<input class="hundido" data-k="pilar" maxlength="120" value="'+esc(x.pilar||'')+'" placeholder="Qué es la pieza">'
+    +'<input class="hundido" data-k="quien" maxlength="40" list="listaQuienSec" value="'+esc(x.quien||'')+'" placeholder="Quién"></div>';
 }
 $('#lEditar').addEventListener('click',function(){
   var L=linea||{};
@@ -1293,17 +1296,19 @@ $('#lEditar').addEventListener('click',function(){
     +'<button class="pill pill-suave" id="leMasFila" style="padding:9px 15px;font-size:12.5px;margin-top:4px">+ Añadir pieza a la secuencia</button></div>'
     +'<div class="lsec ledit"><h4>Tipos de contenido</h4><textarea class="hundido" id="leTipos" maxlength="3000">'+esc(L.tipos||'')+'</textarea></div>'
     +'<div class="lsec ledit"><h4>Estilo</h4><textarea class="hundido" id="leEstilo" maxlength="3000">'+esc(L.estilo||'')+'</textarea></div>'
+    +'<div class="lsec ledit"><h4>Dirección de las distribuidoras</h4><textarea class="hundido" id="leDist" maxlength="5000" style="min-height:200px">'+esc(L.distribuidoras||'')+'</textarea></div>'
+    +'<datalist id="listaQuienSec"><option value="Lily"><option value="LR"><option value="Embajadora"><option value="Distribuidora"><option value="Ricardo"><option value="Roma"></datalist>'
     +'<div class="nota-pie" style="margin-top:0">Al guardar cambios, la línea vuelve a «Propuesta» y hay que aprobarla de nuevo.</div>';
 });
 document.addEventListener('click',function(e){
-  if(e.target.closest('#leMasFila')){$('#leSec').insertAdjacentHTML('beforeend',filaSec({dia:0,formato:'reel',pilar:''}));return;}
+  if(e.target.closest('#leMasFila')){$('#leSec').insertAdjacentHTML('beforeend',filaSec({dia:0,formato:'reel',pilar:'',quien:''}));return;}
   var q=e.target.closest('[data-quitarfila]');if(q)q.parentNode.remove();
 });
 $('#lGuardar').addEventListener('click',async function(){
   var sec=[].map.call(document.querySelectorAll('#leSec .lfila'),function(f){
-    return {dia:+f.querySelector('[data-k=dia]').value,formato:f.querySelector('[data-k=formato]').value,pilar:f.querySelector('[data-k=pilar]').value.trim()};
+    return {dia:+f.querySelector('[data-k=dia]').value,formato:f.querySelector('[data-k=formato]').value,pilar:f.querySelector('[data-k=pilar]').value.trim(),quien:f.querySelector('[data-k=quien]').value.trim()};
   });
-  var datos={frecuencia:$('#leFrec').value.trim(),tipos:$('#leTipos').value.trim(),estilo:$('#leEstilo').value.trim(),secuencia:sec,
+  var datos={frecuencia:$('#leFrec').value.trim(),tipos:$('#leTipos').value.trim(),estilo:$('#leEstilo').value.trim(),distribuidoras:$('#leDist').value.trim(),secuencia:sec,
     estado:'propuesta',aprobaciones:[],actualizado:new Date().toISOString()};
   var btn=$('#lGuardar');btn.disabled=true;
   try{
@@ -1331,6 +1336,20 @@ $('#lAprobar').addEventListener('click',async function(){
     registrar(estado==='aprobada'?'cumplido':'otro',estado==='aprobada'?'Línea editorial de contenido APROBADA por '+listaY(ap.map(function(a){return a.quien;})):yo+' aprobó la línea editorial de contenido (faltan '+(APROB_NEC-ap.length)+')');
   }catch(e){toast('No se pudo guardar, revisa la conexión');btn.disabled=false;}
 });
+document.addEventListener('click',async function(e){
+  if(!e.target.closest('#lCopiarDist'))return;
+  var L=linea||{},fin=masDias(semanaIni,6),ps=piezasSemana();
+  var txt='GUÍA DE CONTENIDO PARA DISTRIBUIDORAS — LR PRO LINE\nSemana del '+semanaIni.getDate()+' '+MESES[semanaIni.getMonth()]+' al '+fin.getDate()+' '+MESES[fin.getMonth()]+'\n\n'+(L.distribuidoras||'');
+  if(ps.length){
+    txt+='\n\nPLAN DE LR ESTA SEMANA (para que compartas y hables del mismo tema)\n';
+    for(var i=0;i<7;i++){
+      var iso=isoDe(masDias(semanaIni,i)),del=ps.filter(function(c){return c.fecha===iso;});
+      if(del.length)txt+=DIAS[i]+': '+del.map(function(c){return FORMATOS[c.formato]+' — '+c.titulo;}).join(' · ')+'\n';
+    }
+  }
+  try{await navigator.clipboard.writeText(txt);toast('Guía copiada, lista para enviar por WhatsApp');}
+  catch(x){prompt('Copia la guía:',txt);}
+});
 $('#btnAplicarSec').addEventListener('click',async function(){
   if(!linea||!(linea.secuencia||[]).length){toast('No hay secuencia definida');return;}
   if(linea.estado!=='aprobada'&&!confirm('La línea editorial aún no está aprobada. ¿Aplicar la secuencia propuesta a esta semana igualmente?'))return;
@@ -1338,7 +1357,7 @@ $('#btnAplicarSec').addEventListener('click',async function(){
   linea.secuencia.forEach(function(x){
     var iso=isoDe(masDias(semanaIni,x.dia));
     var ya=contenido.some(function(c){return c.fecha===iso&&c.formato===x.formato;})||nuevas.some(function(c){return c.fecha===iso&&c.formato===x.formato;});
-    if(!ya)nuevas.push({fecha:iso,formato:x.formato,plataforma:x.formato==='historias'?'instagram':'ig-tiktok',titulo:(x.pilar||FORMATOS[x.formato])+' — por definir',pilar:x.pilar||null,estado:'idea'});
+    if(!ya)nuevas.push({fecha:iso,formato:x.formato,plataforma:x.formato==='historias'?'instagram':'ig-tiktok',titulo:(x.pilar||FORMATOS[x.formato])+' — por definir',pilar:x.pilar||null,responsable:x.quien||null,estado:'idea'});
   });
   if(!nuevas.length){toast('Esta semana ya tiene todas las piezas de la secuencia');return;}
   if(!confirm('Se añadirán '+nuevas.length+' piezas a la semana (las que ya existen se respetan). ¿Seguir?'))return;
