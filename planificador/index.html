@@ -260,7 +260,7 @@
   .seg4 button.sel{background:var(--texto);color:#f4f1e8}
   .meta-sem{border-radius:1.4rem;padding:13px 15px;margin-bottom:16px}
   .meta-sem .mcab{display:flex;align-items:center;gap:8px;margin-bottom:9px}
-  .meta-sem .mcab span{flex:1}
+  .meta-sem .mcab .etiqueta{flex:1}
   .meta-sem .mcab button{font-size:12px;padding:7px 13px}
   .meta-sem .mfila{display:flex;gap:6px;flex-wrap:wrap}
   .meta-sem .mfila .tag{font-variant-numeric:tabular-nums}
@@ -270,6 +270,27 @@
   .meta-sem .msin{font-size:13px;color:var(--texto-2)}
   .num-meta{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
   .campo input[type=number]{width:100%;border-radius:var(--radio);padding:12px 14px;outline:none}
+  .linea-card .lest{font-size:13px;color:var(--texto-2);line-height:1.5}
+  .linea-card .lbtns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .linea-card .lbtns button{font-size:12.5px;padding:9px 15px}
+  .t-aprob{background:rgb(79 184 201/.18);color:var(--turquesa-texto)}
+  .t-prop{background:var(--accent);color:var(--oro-texto)}
+  .lsec{margin-bottom:18px}
+  .lsec h4{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.14em;color:var(--texto-2);margin-bottom:7px}
+  .lsec .ltxt{border-radius:1.25rem;padding:13px 15px;font-size:13.5px;line-height:1.6;white-space:pre-wrap}
+  .lsec .ldia{display:flex;gap:10px;padding:9px 13px;border-radius:1rem;margin-bottom:6px;font-size:13px;align-items:baseline}
+  .lsec .ldia b{width:84px;flex-shrink:0;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--texto-2)}
+  .lsec .ldia span{flex:1}
+  .ledit textarea{width:100%;min-height:120px;border-radius:1.25rem;padding:12px 14px;outline:none;resize:vertical;font-size:13.5px;line-height:1.5}
+  .lfila{display:grid;grid-template-columns:92px 104px 1fr 30px;gap:6px;margin-bottom:6px;align-items:center}
+  .lfila select,.lfila input{width:100%;border-radius:999px;padding:9px 10px;outline:none;font-size:12.5px;appearance:none;min-width:0}
+  .lfila button{width:30px;height:30px;border-radius:999px;color:var(--texto-3)}
+  #panelLinea .lista{padding-bottom:30px}
+  .c-estado.aprobar{background:rgb(166 30 30/.1);color:var(--rojo)}
+  .c-estado.aprobado{background:rgb(79 184 201/.18);color:var(--turquesa-texto)}
+  .seg6{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .seg6 button{padding:10px 4px;border-radius:999px;font-size:12px;font-weight:500}
+  .seg6 button.sel{background:var(--texto);color:#f4f1e8}
 </style>
 </head>
 <body>
@@ -313,6 +334,7 @@
   </div>
 
   <div id="vistaContenido">
+    <div class="meta-sem vidrio linea-card" id="lineaCard"></div>
     <div class="sem-nav">
       <button class="pill pill-suave" id="semAnt" aria-label="Semana anterior">‹</button>
       <div class="txt"><span class="etiqueta">Contenido de la semana</span><b class="serif" id="semTxt"></b></div>
@@ -323,6 +345,7 @@
     <div id="semDias"></div>
     <div class="herr" style="margin-top:14px">
       <button class="pill pill-suave" id="btnSemHoy">Esta semana</button>
+      <button class="pill pill-suave" id="btnAplicarSec">Aplicar secuencia</button>
       <button class="pill pill-suave" id="btnCopiarSemana">Copiar semana</button>
     </div>
   </div>
@@ -378,6 +401,23 @@
 </div>
 
 <button class="fab pill pill-negra" id="btnNuevo" style="display:none"><span>+</span> Nuevo</button>
+
+<!-- Panel línea editorial -->
+<div class="panel-act" id="panelLinea">
+  <div class="cab">
+    <button class="pill pill-suave volver" id="lVolver">←</button>
+    <h2 class="serif det-cab-tit">Línea editorial de LR Pro Line</h2>
+  </div>
+  <div class="lista" id="lineaCuerpo"></div>
+  <div class="det-pie">
+    <div class="det-pie-in" style="display:flex;gap:8px">
+      <button class="pill pill-suave" id="lEditar" style="padding:12px 18px">Editar</button>
+      <button class="pill pill-suave" id="lCancelarEd" style="padding:12px 18px;display:none">Cancelar</button>
+      <button class="pill pill-negra" id="lAprobar" style="flex:1;padding:12px">Aprobar</button>
+      <button class="pill pill-negra" id="lGuardar" style="flex:1;padding:12px;display:none">Guardar cambios</button>
+    </div>
+  </div>
+</div>
 
 <!-- Modal meta semanal -->
 <div class="velo" id="veloMeta">
@@ -451,13 +491,20 @@
       </div>
     </div>
     <div class="campo">
+      <label class="etiqueta">Tipo de contenido</label>
+      <input class="hundido" type="text" id="cPilar" maxlength="80" list="listaPilar" placeholder="Educación, producto en acción…">
+      <datalist id="listaPilar"><option value="Educación"><option value="Producto en acción"><option value="Creadora con su código"><option value="Prueba social"><option value="Venta"></datalist>
+    </div>
+    <div class="campo">
       <label class="etiqueta">Tarea</label>
       <select class="hundido" id="cTarea"></select>
     </div>
     <div class="campo">
       <label class="etiqueta">Estado</label>
-      <div class="seg4" id="cEstado">
+      <div class="seg6" id="cEstado">
         <button class="pill pill-suave" data-v="idea">Idea</button>
+        <button class="pill pill-suave" data-v="aprobar">Por aprobar</button>
+        <button class="pill pill-suave" data-v="aprobado">Aprobado</button>
         <button class="pill pill-suave" data-v="produccion">Producción</button>
         <button class="pill pill-suave" data-v="listo">Listo</button>
         <button class="pill pill-suave" data-v="publicado">Publicado</button>
@@ -586,7 +633,7 @@ var CACHE='planificador-lr-rservas-v2';
 var VISTO='planificador-visto-v2';
 var PIN_GUARDADO='planificador-pin-v1';
 
-var db=null,items=[],eventos=[],reuniones=[],notas=[],contenido=[],meta=null,cargado=false;
+var db=null,items=[],eventos=[],reuniones=[],notas=[],contenido=[],meta=null,linea=null,cargado=false;
 var detalleId=null;
 var AVISADAS='planificador-reu-avisadas-v1';
 var filtro='activos',busqueda='';
@@ -669,8 +716,8 @@ $('#btnSalir')&&$('#btnSalir').addEventListener('click',function(){
 });
 
 /* ================= APP ================= */
-function cachear(){try{localStorage.setItem(CACHE,JSON.stringify({items:items,eventos:eventos,reuniones:reuniones,notas:notas,contenido:contenido,meta:meta}));}catch(e){}}
-function desdeCache(){try{var d=JSON.parse(localStorage.getItem(CACHE));if(d&&Array.isArray(d.items)){items=d.items;eventos=d.eventos||[];reuniones=d.reuniones||[];notas=d.notas||[];contenido=d.contenido||[];meta=d.meta||null;return true;}}catch(e){}return false;}
+function cachear(){try{localStorage.setItem(CACHE,JSON.stringify({items:items,eventos:eventos,reuniones:reuniones,notas:notas,contenido:contenido,meta:meta,linea:linea}));}catch(e){}}
+function desdeCache(){try{var d=JSON.parse(localStorage.getItem(CACHE));if(d&&Array.isArray(d.items)){items=d.items;eventos=d.eventos||[];reuniones=d.reuniones||[];notas=d.notas||[];contenido=d.contenido||[];meta=d.meta||null;linea=d.linea||null;return true;}}catch(e){}return false;}
 
 async function cargar(){
   try{
@@ -680,8 +727,9 @@ async function cargar(){
     var r4=await db.from('planificador_notas').select('*').order('cuando',{ascending:true});
     var r5=await db.from('planificador_contenido').select('*').order('fecha',{ascending:true});
     var r6=await db.from('planificador_meta').select('*').eq('id',1).maybeSingle();
+    var r7=await db.from('planificador_linea').select('*').eq('id',1).maybeSingle();
     if(r1.error||r2.error||r3.error||r4.error||r5.error)throw(r1.error||r2.error||r3.error||r4.error||r5.error);
-    items=r1.data;eventos=r2.data;reuniones=r3.data;notas=r4.data;contenido=r5.data;meta=r6.error?null:r6.data;cargado=true;
+    items=r1.data;eventos=r2.data;reuniones=r3.data;notas=r4.data;contenido=r5.data;meta=r6.error?null:r6.data;linea=r7.error?null:r7.data;cargado=true;
     setCon(true,'En línea · sincronizado');
     cachear();render();
   }catch(e){
@@ -710,6 +758,9 @@ function iniciar(){
       if(p.eventType==='INSERT'){if(!notas.some(function(n){return n.id===p.new.id;}))notas.push(p.new);}
       else if(p.eventType==='DELETE'){notas=notas.filter(function(n){return n.id!==p.old.id;});}
       cachear();render();if(detalleId)renderDetalle();
+    })
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'planificador_linea'},function(p){
+      linea=p.new;cachear();renderCont();if($('#panelLinea').classList.contains('abierto')&&!editandoLinea)renderPanelLinea();
     })
     .on('postgres_changes',{event:'UPDATE',schema:'public',table:'planificador_meta'},function(p){
       meta=p.new;cachear();renderCont();
@@ -1134,7 +1185,7 @@ $('#btnReuGuardar').addEventListener('click',async function(){
 var FORMATOS={reel:'Reel',carrusel:'Carrusel',historias:'Historias',post:'Post',live:'Directo'};
 var FICO={reel:'🎬',carrusel:'🖼️',historias:'⭕',post:'📸',live:'🔴'};
 var PLATAF={'ig-tiktok':'IG + TikTok',instagram:'Instagram',tiktok:'TikTok',facebook:'Facebook'};
-var ESTC={idea:'Idea',produccion:'En producción',listo:'Listo',publicado:'Publicado'};
+var ESTC={idea:'Idea',aprobar:'Por aprobar',aprobado:'Aprobado',produccion:'En producción',listo:'Listo',publicado:'Publicado'};
 var DIAS=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
 var MESES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 var K_VISTA='planificador-vista-v1';
@@ -1172,7 +1223,7 @@ function renderCont(){
   $('#semTxt').textContent=semanaIni.getDate()+(semanaIni.getMonth()!==fin.getMonth()?' '+MESES[semanaIni.getMonth()]:'')+' – '+fin.getDate()+' '+MESES[fin.getMonth()];
   var ps=piezasSemana(),cuenta={};
   ps.forEach(function(c){cuenta[c.estado]=(cuenta[c.estado]||0)+1;});
-  $('#semResumen').textContent=ps.length?ps.length+' piezas · '+['idea','produccion','listo','publicado'].filter(function(e){return cuenta[e];}).map(function(e){return cuenta[e]+' '+ESTC[e].toLowerCase();}).join(' · '):'Semana sin contenido todavía';
+  $('#semResumen').textContent=ps.length?ps.length+' piezas · '+['idea','aprobar','aprobado','produccion','listo','publicado'].filter(function(e){return cuenta[e];}).map(function(e){return cuenta[e]+' '+ESTC[e].toLowerCase();}).join(' · '):'Semana sin contenido todavía';
   var hoy=hoyISO(),orden={historias:2,reel:0,carrusel:1,post:3,live:4},h='';
   for(var i=0;i<7;i++){
     var iso=isoDe(masDias(semanaIni,i)),d=deISO(iso);
@@ -1183,7 +1234,121 @@ function renderCont(){
   }
   $('#semDias').innerHTML=h;
   renderMeta(ps);
+  renderLineaCard();
 }
+/* ---------- línea editorial ---------- */
+var APROB_NEC=3,editandoLinea=false;
+function nombresAprob(){return (linea&&linea.aprobaciones||[]).map(function(a){return a.quien;});}
+function listaY(arr){return arr.length<2?arr.join(''):arr.slice(0,-1).join(', ')+' y '+arr[arr.length-1];}
+function renderLineaCard(){
+  var z=$('#lineaCard');if(!z)return;
+  if(!linea){z.innerHTML='<div class="mcab"><span class="etiqueta">Línea editorial</span></div><div class="lest">Cargando…</div>';return;}
+  var ap=nombresAprob(),ok=linea.estado==='aprobada';
+  z.innerHTML='<div class="mcab"><span class="etiqueta">Línea editorial</span><span class="tag '+(ok?'t-aprob':'t-prop')+'">'+(ok?'✓ Aprobada':'Propuesta')+'</span></div>'
+    +'<div class="lest">'+(ok?'Aprobada por '+esc(listaY(ap))+'. La secuencia de la semana se mantiene fija.'
+      :(ap.length?'Aprobada por '+esc(listaY(ap))+'. Faltan '+(APROB_NEC-ap.length)+' aprobaciones.':'Frecuencia, estilo, tipos de contenido y secuencia semanal. Pendiente de aprobar por Lily, Ricardo y Roma.'))+'</div>'
+    +'<div class="lbtns"><button class="pill '+(ok?'pill-suave':'pill-negra')+'" id="lVer">'+(ok?'Ver línea editorial':'Revisar y aprobar')+'</button></div>';
+}
+document.addEventListener('click',function(e){if(e.target.closest('#lVer'))abrirLinea();});
+function secOrdenada(sec){return (sec||[]).slice().sort(function(a,b){return a.dia-b.dia||(a.formato==='historias')-(b.formato==='historias');});}
+function renderPanelLinea(){
+  var L=linea||{},c=$('#lineaCuerpo'),ap=L.aprobaciones||[];
+  var h='<div class="lsec"><h4>Estado</h4><div class="ltxt vidrio">'+(L.estado==='aprobada'?'✓ Aprobada':'Propuesta, pendiente de aprobar')+'\n'
+    +(ap.length?ap.map(function(a){return '• '+a.quien+' aprobó el '+new Date(a.cuando).toLocaleDateString('es',{day:'numeric',month:'short'});}).join('\n'):'• Nadie la ha aprobado todavía')+'</div></div>';
+  h+='<div class="lsec"><h4>Frecuencia</h4><div class="ltxt vidrio">'+esc(L.frecuencia||'')+'</div></div>';
+  h+='<div class="lsec"><h4>Secuencia de cada semana</h4>';
+  var sec=secOrdenada(L.secuencia);
+  for(var d=0;d<7;d++){
+    var del=sec.filter(function(x){return x.dia===d;});
+    h+='<div class="ldia vidrio"><b>'+DIAS[d]+'</b><span>'+(del.length?del.map(function(x){return FICO[x.formato]+' '+FORMATOS[x.formato]+' · '+esc(x.pilar||'');}).join('<br>'):'<span style="color:var(--texto-3)">Descanso</span>')+'</span></div>';
+  }
+  h+='</div>';
+  h+='<div class="lsec"><h4>Tipos de contenido</h4><div class="ltxt vidrio">'+esc(L.tipos||'')+'</div></div>';
+  h+='<div class="lsec"><h4>Estilo</h4><div class="ltxt vidrio">'+esc(L.estilo||'')+'</div></div>';
+  c.innerHTML=h;
+  var yo=quien(),yaAprobe=yo&&ap.some(function(a){return a.quien.toLowerCase()===yo.toLowerCase();});
+  $('#lAprobar').textContent=yaAprobe?'Ya la aprobaste':'Aprobar';
+  $('#lAprobar').disabled=!!yaAprobe;
+}
+function modoEdicion(on){
+  editandoLinea=on;
+  $('#lEditar').style.display=on?'none':'';$('#lAprobar').style.display=on?'none':'';
+  $('#lCancelarEd').style.display=on?'':'none';$('#lGuardar').style.display=on?'':'none';
+}
+function abrirLinea(){modoEdicion(false);renderPanelLinea();$('#panelLinea').classList.add('abierto');}
+$('#lVolver').addEventListener('click',function(){modoEdicion(false);$('#panelLinea').classList.remove('abierto');});
+$('#lCancelarEd').addEventListener('click',function(){modoEdicion(false);renderPanelLinea();});
+function filaSec(x){
+  return '<div class="lfila">'
+    +'<select class="hundido" data-k="dia">'+DIAS.map(function(n,i){return '<option value="'+i+'"'+(x.dia===i?' selected':'')+'>'+n+'</option>';}).join('')+'</select>'
+    +'<select class="hundido" data-k="formato">'+Object.keys(FORMATOS).map(function(f){return '<option value="'+f+'"'+(x.formato===f?' selected':'')+'>'+FORMATOS[f]+'</option>';}).join('')+'</select>'
+    +'<input class="hundido" data-k="pilar" maxlength="80" value="'+esc(x.pilar||'')+'" placeholder="Tipo de contenido">'
+    +'<button data-quitarfila="1" aria-label="Quitar">✕</button></div>';
+}
+$('#lEditar').addEventListener('click',function(){
+  var L=linea||{};
+  modoEdicion(true);
+  $('#lineaCuerpo').innerHTML='<div class="lsec ledit"><h4>Frecuencia</h4><textarea class="hundido" id="leFrec" maxlength="3000">'+esc(L.frecuencia||'')+'</textarea></div>'
+    +'<div class="lsec"><h4>Secuencia de cada semana</h4><div id="leSec">'+secOrdenada(L.secuencia).map(filaSec).join('')+'</div>'
+    +'<button class="pill pill-suave" id="leMasFila" style="padding:9px 15px;font-size:12.5px;margin-top:4px">+ Añadir pieza a la secuencia</button></div>'
+    +'<div class="lsec ledit"><h4>Tipos de contenido</h4><textarea class="hundido" id="leTipos" maxlength="3000">'+esc(L.tipos||'')+'</textarea></div>'
+    +'<div class="lsec ledit"><h4>Estilo</h4><textarea class="hundido" id="leEstilo" maxlength="3000">'+esc(L.estilo||'')+'</textarea></div>'
+    +'<div class="nota-pie" style="margin-top:0">Al guardar cambios, la línea vuelve a «Propuesta» y hay que aprobarla de nuevo.</div>';
+});
+document.addEventListener('click',function(e){
+  if(e.target.closest('#leMasFila')){$('#leSec').insertAdjacentHTML('beforeend',filaSec({dia:0,formato:'reel',pilar:''}));return;}
+  var q=e.target.closest('[data-quitarfila]');if(q)q.parentNode.remove();
+});
+$('#lGuardar').addEventListener('click',async function(){
+  var sec=[].map.call(document.querySelectorAll('#leSec .lfila'),function(f){
+    return {dia:+f.querySelector('[data-k=dia]').value,formato:f.querySelector('[data-k=formato]').value,pilar:f.querySelector('[data-k=pilar]').value.trim()};
+  });
+  var datos={frecuencia:$('#leFrec').value.trim(),tipos:$('#leTipos').value.trim(),estilo:$('#leEstilo').value.trim(),secuencia:sec,
+    estado:'propuesta',aprobaciones:[],actualizado:new Date().toISOString()};
+  var btn=$('#lGuardar');btn.disabled=true;
+  try{
+    var r=await db.from('planificador_linea').update(datos).eq('id',1).select().single();
+    if(r.error)throw r.error;
+    linea=r.data;cachear();modoEdicion(false);renderPanelLinea();renderCont();toast('Cambios guardados');
+    registrar('revision','Línea editorial de contenido modificada'+(quien()?' por '+quien():'')+': hay que volver a aprobarla');
+  }catch(e){toast('No se pudo guardar, revisa la conexión');}
+  btn.disabled=false;
+});
+$('#lAprobar').addEventListener('click',async function(){
+  var yo=quien();
+  if(!yo){yo=(prompt('¿Quién eres? (Lily, Ricardo, Roma…)','')||'').trim().slice(0,30);if(!yo)return;try{localStorage.setItem(K_QUIEN,yo);}catch(e){}}
+  var btn=$('#lAprobar');btn.disabled=true;
+  try{
+    var f=await db.from('planificador_linea').select('*').eq('id',1).single();
+    if(f.error)throw f.error;
+    var ap=(f.data.aprobaciones||[]).filter(function(a){return a.quien.toLowerCase()!==yo.toLowerCase();});
+    ap.push({quien:yo,cuando:new Date().toISOString()});
+    var estado=ap.length>=APROB_NEC?'aprobada':'propuesta';
+    var r=await db.from('planificador_linea').update({aprobaciones:ap,estado:estado,actualizado:new Date().toISOString()}).eq('id',1).select().single();
+    if(r.error)throw r.error;
+    linea=r.data;cachear();renderPanelLinea();renderCont();
+    toast(estado==='aprobada'?'¡Línea editorial aprobada por los tres!':'Aprobada por ti; faltan '+(APROB_NEC-ap.length));
+    registrar(estado==='aprobada'?'cumplido':'otro',estado==='aprobada'?'Línea editorial de contenido APROBADA por '+listaY(ap.map(function(a){return a.quien;})):yo+' aprobó la línea editorial de contenido (faltan '+(APROB_NEC-ap.length)+')');
+  }catch(e){toast('No se pudo guardar, revisa la conexión');btn.disabled=false;}
+});
+$('#btnAplicarSec').addEventListener('click',async function(){
+  if(!linea||!(linea.secuencia||[]).length){toast('No hay secuencia definida');return;}
+  if(linea.estado!=='aprobada'&&!confirm('La línea editorial aún no está aprobada. ¿Aplicar la secuencia propuesta a esta semana igualmente?'))return;
+  var nuevas=[];
+  linea.secuencia.forEach(function(x){
+    var iso=isoDe(masDias(semanaIni,x.dia));
+    var ya=contenido.some(function(c){return c.fecha===iso&&c.formato===x.formato;})||nuevas.some(function(c){return c.fecha===iso&&c.formato===x.formato;});
+    if(!ya)nuevas.push({fecha:iso,formato:x.formato,plataforma:x.formato==='historias'?'instagram':'ig-tiktok',titulo:(x.pilar||FORMATOS[x.formato])+' — por definir',pilar:x.pilar||null,estado:'idea'});
+  });
+  if(!nuevas.length){toast('Esta semana ya tiene todas las piezas de la secuencia');return;}
+  if(!confirm('Se añadirán '+nuevas.length+' piezas a la semana (las que ya existen se respetan). ¿Seguir?'))return;
+  var r=await db.from('planificador_contenido').insert(nuevas).select();
+  if(r.error){toast('No se pudo guardar, revisa la conexión');return;}
+  r.data.forEach(function(c){if(!contenido.some(function(x){return x.id===c.id;}))contenido.push(c);});
+  cachear();render();toast(nuevas.length+' piezas añadidas');
+  registrar('nuevo','Secuencia aplicada a la semana del '+semanaIni.getDate()+' '+MESES[semanaIni.getMonth()]+': '+nuevas.length+' piezas por definir');
+});
+
 var META_F=[['reel','Reels'],['carrusel','Carruseles'],['historias','Días con historias'],['post','Posts'],['live','Directos']];
 function metaDefinida(){return meta&&META_F.some(function(f){return meta[f[0]]!=null;});}
 function renderMeta(ps){
@@ -1236,6 +1401,7 @@ function plantillaPieza(c){
     +'<div class="pmeta">'
       +'<span class="tag c-estado '+c.estado+'">'+ESTC[c.estado]+'</span>'
       +'<span class="tag t-pri">'+FORMATOS[c.formato]+' · '+PLATAF[c.plataforma]+'</span>'
+      +(c.pilar?'<span class="tag t-pri">'+esc(c.pilar)+'</span>':'')
       +(c.responsable?'<span class="tag t-pri">'+esc(c.responsable)+'</span>':'')
       +(t?'<span class="tag t-tarea">↳ '+esc(t.titulo)+'</span>':'')
     +'</div></div></div>';
@@ -1257,6 +1423,7 @@ function abrirCont(id,fecha){
   $('#cGuion').value=c?(c.guion||''):'';
   $('#cCopy').value=c?(c.copy||''):'';
   $('#cResp').value=c?(c.responsable||''):'';
+  $('#cPilar').value=c?(c.pilar||''):'';
   var activos=items.filter(function(i){return i.estado!=='cumplido'||(c&&c.item_id===i.id);});
   $('#cTarea').innerHTML='<option value="">— Sin tarea —</option>'+activos.map(function(i){return '<option value="'+i.id+'">'+esc(i.titulo)+'</option>';}).join('');
   $('#cTarea').value=c&&c.item_id?c.item_id:'';
@@ -1274,7 +1441,7 @@ $('#cGuardar').addEventListener('click',async function(){
   if(!fecha){toast('Elige el día');return;}
   var datos={fecha:fecha,formato:$('#cFormato').value,plataforma:$('#cPlataforma').value,titulo:titulo,
     guion:$('#cGuion').value.trim()||null,copy:$('#cCopy').value.trim()||null,responsable:$('#cResp').value.trim()||null,
-    item_id:$('#cTarea').value||null,estado:estadoCont};
+    item_id:$('#cTarea').value||null,estado:estadoCont,pilar:$('#cPilar').value.trim()||null};
   var btn=$('#cGuardar');btn.disabled=true;
   try{
     var previo=editCont?contenido.find(function(x){return x.id===editCont;}):null,r;
@@ -1284,7 +1451,9 @@ $('#cGuardar').addEventListener('click',async function(){
       if(r.error)throw r.error;
       contenido=contenido.map(function(x){return x.id===previo.id?r.data:x;});
       var q=FORMATOS[datos.formato]+' del '+diaTxt(fecha)+': «'+titulo+'»';
-      if(previo.estado!==datos.estado&&datos.estado==='listo')registrar('revision','Listo para publicar — '+q);
+      if(previo.estado!==datos.estado&&datos.estado==='aprobar')registrar('revision','Por aprobar — '+q);
+      else if(previo.estado!==datos.estado&&datos.estado==='aprobado')registrar('cumplido','Aprobado'+(quien()?' por '+quien():'')+' — '+q);
+      else if(previo.estado!==datos.estado&&datos.estado==='listo')registrar('revision','Listo para publicar — '+q);
       else if(previo.estado!==datos.estado&&datos.estado==='publicado')registrar('cumplido','Publicado — '+q);
       else if(previo.estado!==datos.estado)registrar('otro',ESTC[datos.estado]+' — '+q);
       else registrar('otro','Contenido editado — '+q);
