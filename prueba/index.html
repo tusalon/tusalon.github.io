@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fdf3f7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Book With Roma">
+<link rel="apple-touch-icon" href="icono.png">
+<link rel="icon" href="icono.png">
+<title>Book With Roma · prototipo de diseño</title>
+<meta name="claude:search" content="Prototipo navegable de una app móvil de reservas para salones de belleza, en dos estilos visuales: cristal con fondo de colores y plastilina 3D pastel. Se reserva una cita como clienta o se entra al panel de la dueña, con modo navideño suave o fuerte. Parecido a Booksy o Fresha.">
+
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --fucsia: #e83387; --rosa: #fde4ee; --crema: #fff1de; --lila: #efe8fd; --cielo: #e4f0ff; --menta: #e1f5ec; --durazno: #ffe8dd;
+    --top: max(env(safe-area-inset-top), 12px); --bottom: env(safe-area-inset-bottom); }
+  * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body { font-family: Inter, -apple-system, "Segoe UI", sans-serif; background: #f3e9f0; overflow: hidden; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  :focus-visible { outline: 3px solid #f9a8d4; outline-offset: 3px; }
+
+  /* ============ El teléfono: pantalla completa en el móvil, marco en el ordenador ============ */
+  .app { position: fixed; inset: 0; overflow: hidden; overflow: clip; isolation: isolate; color: var(--tinta); background: var(--fondo); }
+  @media (min-width: 640px) and (min-height: 760px) {
+    body { display: grid; place-items: center; background: radial-gradient(60% 50% at 20% 0%, #ffe3ef 0%, transparent 70%), radial-gradient(50% 45% at 90% 20%, #e9e4ff 0%, transparent 70%), #f3e9f0; }
+    .app { position: relative; inset: auto; width: 390px; height: min(844px, calc(100vh - 48px)); border-radius: 48px;
+      box-shadow: 0 30px 60px -24px rgba(120, 60, 100, .35), 0 0 0 10px #fff, 0 0 0 11px #ecd9e4; --top: 48px; }
+  }
+
+  /* ============ Tokens por estilo ============ */
+  .app.plastilina { --fondo: #fdf3f7; --tinta: #2a2540; --tinta2: #837d93; --linea: #f0dfe8; --titulos: Nunito, Inter, sans-serif; --radio: 28px;
+    --neu: 6px 6px 16px rgba(190, 150, 175, .35), -6px -6px 16px rgba(255, 255, 255, .95); --blanco: #fff; }
+  .app.cristal { --fondo: #fbeef6; --tinta: #1f1630; --tinta2: #5b5068; --linea: rgba(255,255,255,.8); --titulos: Inter, sans-serif; --radio: 22px;
+    --neu: 4px 4px 10px rgba(150, 110, 135, .3), -4px -4px 10px rgba(255, 255, 255, .95); --blanco: rgba(255,255,255,.72); }
+
+  /* ============ Fondos ============ */
+  .fondo { position: absolute; inset: 0; z-index: -2; pointer-events: none; transition: opacity .4s; }
+  .fondo-plastilina { background: radial-gradient(70% 40% at 15% 0%, #ffe1ee 0%, transparent 70%), radial-gradient(60% 35% at 100% 10%, #efe8fd 0%, transparent 70%), #fdf3f7; }
+  .fondo-cristal { inset: -20%; background:
+      radial-gradient(40% 35% at 18% 20%, #ff9cc8 0%, transparent 70%), radial-gradient(45% 40% at 85% 15%, #ffc9a8 0%, transparent 70%),
+      radial-gradient(50% 45% at 75% 70%, #d9c2ff 0%, transparent 72%), radial-gradient(45% 40% at 10% 85%, #ffd6e8 0%, transparent 70%),
+      linear-gradient(160deg, #fff1f7, #fbe9ff 55%, #fff4ec); }
+  .app.cristal.nav-fuerte .fondo-cristal { background:
+      radial-gradient(42% 36% at 15% 18%, #ff7aa0 0%, transparent 70%), radial-gradient(40% 36% at 88% 14%, #ffd27a 0%, transparent 70%),
+      radial-gradient(46% 42% at 80% 72%, #7fcfa5 0%, transparent 70%), radial-gradient(44% 40% at 8% 82%, #f06aa8 0%, transparent 70%),
+      linear-gradient(160deg, #ffe9ef, #fff3e6 50%, #eaf7ef); }
+  .app.plastilina.nav-fuerte .fondo-plastilina { background: radial-gradient(80% 35% at 50% 0%, #fdd5e4 0%, transparent 75%), radial-gradient(60% 30% at 100% 30%, #e1f5ec 0%, transparent 70%), #fdf3f7; }
+  .capa { position: absolute; z-index: -1; border-radius: 50%; filter: blur(30px); will-change: transform; pointer-events: none; }
+  .c1 { width: 260px; height: 260px; left: -70px; top: 40px; background: radial-gradient(circle at 30% 30%, #ff5fa8, #e83387 70%); opacity: .5; }
+  .c2 { width: 220px; height: 220px; right: -60px; top: 260px; background: radial-gradient(circle at 40% 40%, #ffb38a, #ff8a9a 75%); opacity: .7; }
+  .c3 { width: 300px; height: 300px; left: 40px; top: 560px; background: radial-gradient(circle at 50% 50%, #c7a6ff, #f3a6d9 75%); opacity: .55; }
+  .app.cristal.nav-fuerte .c2 { background: radial-gradient(circle at 40% 40%, #ffe08a, #ffb347 75%); }
+  .app.cristal.nav-fuerte .c3 { background: radial-gradient(circle at 50% 50%, #7fd6a8, #2f8f62 75%); opacity: .4; }
+
+  /* Navidad: copos quietos solo arriba y guirnalda fina (fuerte) */
+  .copos { position: absolute; left: 0; right: 0; top: 0; height: 330px; z-index: -1; pointer-events: none; }
+  .copos span { position: absolute; color: #fff; text-shadow: 0 2px 6px rgba(150, 90, 120, .3); }
+  .guirnalda { position: absolute; left: 0; right: 0; top: 0; height: 34px; z-index: 30; display: flex; justify-content: space-around; align-items: flex-start; pointer-events: none;
+    background: radial-gradient(120% 60px at 50% -30px, transparent 58%, rgba(47,143,98,.55) 59%, rgba(47,143,98,.55) 61%, transparent 62%); }
+  .guirnalda i { width: 9px; height: 13px; border-radius: 50% 50% 45% 45%; background: var(--c); box-shadow: 0 0 10px var(--c); animation: brillo 2.4s ease-in-out infinite alternate; }
+  @keyframes brillo { to { opacity: .55; } }
+  @media (min-width: 640px) and (min-height: 760px) { .guirnalda { top: 30px; } }
+
+  /* Qué se ve según el modo */
+  .app:not(.cristal) .solo-cristal, .app:not(.plastilina) .solo-plastilina,
+  .app:not(.nav-suave):not(.nav-fuerte) .solo-nav, .app.nav-suave .no-nav, .app.nav-fuerte .no-nav,
+  .app:not(.nav-fuerte) .solo-fuerte, .app.nav-fuerte .no-fuerte, .app:not(.nav-suave) .solo-suave { display: none !important; }
+
+  /* ============ Pantallas ============ */
+  .pantalla { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    padding: calc(var(--top) + 10px) 20px calc(40px + var(--bottom)); opacity: 0; visibility: hidden; transform: translateX(18px);
+    transition: opacity .28s ease, transform .32s cubic-bezier(.2,.8,.2,1), visibility 0s .32s; }
+  .pantalla::-webkit-scrollbar { display: none; }
+  .pantalla.activa { opacity: 1; visibility: visible; transform: none; transition: opacity .28s ease, transform .32s cubic-bezier(.2,.8,.2,1); }
+  .pantalla.atras { transform: translateX(-18px); }
+  .pantalla.con-menu { padding-bottom: calc(130px + var(--bottom)); }
+  .pantalla.con-abajo { padding-bottom: 0; display: flex; flex-direction: column; }
+  .pantalla.con-abajo > * { flex-shrink: 0; }
+  .pantalla.con-abajo > .abajo { margin-top: auto; }
+  .app.cristal .tarjeta { min-height: 140px; }
+  .app.cristal .tarjeta.ancha { min-height: 124px; }
+  @media (prefers-reduced-motion: reduce) { .pantalla { transition: opacity .2s, visibility 0s .2s; transform: none !important; } }
+
+  h1, h2, h3, .marca, .titulo { font-family: var(--titulos); letter-spacing: -.015em; }
+  .app.cristal h1, .app.cristal h2 { letter-spacing: -.03em; }
+  .barra { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
+  .marca { font-weight: 900; font-size: 22px; }
+  .app.cristal .marca { font-weight: 800; font-size: 19px; }
+  .marca b { color: var(--fucsia); }
+  .titulo { font-size: 18px; font-weight: 800; text-align: center; flex: 1; }
+  .gris { color: var(--tinta2); }
+  .seccion { margin: 26px 0 12px; font-size: 14px; font-weight: 700; color: var(--tinta2); display: flex; justify-content: space-between; align-items: baseline; }
+  .seccion a { font-size: 13px; color: var(--fucsia); text-decoration: none; }
+
+  /* ============ Superficies ============ */
+  .card { border-radius: var(--radio); position: relative; }
+  .app.plastilina .card { background: var(--tono, #fff); }
+  .app.plastilina .card.blanca { background: #fff; box-shadow: 0 10px 30px -14px rgba(120, 60, 100, .28); }
+  .app.cristal .card { background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.75);
+    -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 18px 40px -24px rgba(90, 20, 60, .45); }
+
+  /* Ilustración (emoji de relleno; luego van las 3D propias) */
+  .ilu { display: inline-grid; place-items: center; line-height: 1; flex: none; }
+  .app.plastilina .ilu { filter: drop-shadow(0 12px 10px rgba(120, 60, 100, .22)); }
+  .app.cristal .ilu.en-ficha { width: 46px; height: 46px; border-radius: 15px; font-size: 24px !important; background: var(--tono, rgba(255,255,255,.7));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 6px 14px -8px rgba(90,20,60,.4); position: static !important; }
+
+  /* ============ Botones ============ */
+  .redondo { width: 48px; height: 48px; flex: none; border: 0; display: grid; place-items: center; border-radius: 18px; background: var(--blanco); box-shadow: var(--neu); }
+  .app.cristal .redondo { border-radius: 50%; width: 46px; height: 46px; }
+  .vacio { width: 48px; flex: none; }
+  .btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 58px; padding: 0 22px; border: 0; border-radius: 999px; font-weight: 700; font-size: 17px;
+    transition: transform .15s, box-shadow .2s; }
+  .btn:active, .redondo:active, .pulsable:active { transform: scale(.97); }
+  .app.plastilina .btn-principal { color: var(--tinta); background: linear-gradient(180deg, #ffd3e5, #ffbfd9); box-shadow: 0 12px 24px -10px rgba(232, 51, 135, .45), inset 0 2px 0 rgba(255,255,255,.6); }
+  .app.plastilina .btn-principal svg { color: var(--fucsia); }
+  .app.cristal .btn-principal { color: #fff; background: linear-gradient(145deg, #f04593, #d92c7b);
+    box-shadow: 6px 6px 14px rgba(160, 25, 90, .35), -5px -5px 12px rgba(255, 255, 255, .7), inset 1px 1px 0 rgba(255,255,255,.25); }
+  .btn-suave { color: var(--tinta); background: var(--blanco); box-shadow: var(--neu); }
+  .btn.chico { min-height: 46px; font-size: 14px; padding: 0 16px; }
+  .btn:disabled { opacity: .45; }
+  .flechita { width: 42px; height: 42px; border: 0; border-radius: 50%; display: grid; place-items: center; background: #fff; box-shadow: 0 6px 14px -6px rgba(120, 60, 100, .35); flex: none; }
+  .flechita svg { width: 18px; height: 18px; }
+  .app.cristal .flechita { background: linear-gradient(145deg, #f04593, #d92c7b); color: #fff; }
+  .abajo { position: sticky; bottom: 0; margin: 24px -20px 0; padding: 18px 20px calc(22px + var(--bottom)); z-index: 5; }
+  .app.plastilina .abajo { background: linear-gradient(180deg, rgba(253,243,247,0), #fdf3f7 32%); }
+  .app.cristal .abajo { background: rgba(255,255,255,.5); border-top: 1px solid rgba(255,255,255,.8); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+
+  /* Pastillas, etiquetas */
+  .pastilla { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 99px; font-size: 12px; font-weight: 700; background: #fdeaea; color: #b4233c; }
+  .etiqueta { display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; padding: 3px 8px; border-radius: 99px; background: #fff; color: #b4233c; box-shadow: 0 4px 10px -4px rgba(180,35,60,.4); }
+  .ok { color: #15803d; background: #dcfce7; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 99px; display: inline-block; }
+
+  /* ============ C1 · Bienvenida ============ */
+  .hero { position: relative; height: 300px; display: grid; place-items: center; }
+  .hero .halo { position: absolute; width: 270px; height: 270px; border-radius: 50%; background: radial-gradient(circle, #ffd9ea 0%, rgba(255,217,234,0) 70%); }
+  .hero img { position: relative; width: 210px; height: 210px; border-radius: 56px; filter: drop-shadow(0 26px 22px rgba(120, 60, 100, .25)); }
+  .app.cristal .hero img { width: 170px; height: 170px; border-radius: 50%; padding: 14px; background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.8);
+    -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 24px 40px -22px rgba(90,20,60,.5); filter: none; }
+  .hero .adorno { position: absolute; font-size: 36px; }
+  .chipf { position: absolute; z-index: 1; display: flex; align-items: center; gap: 8px; padding: 9px 13px; border-radius: 16px; font-size: 13px; font-weight: 600; white-space: nowrap; will-change: transform;
+    background: rgba(255,255,255,.75); border: 1px solid rgba(255,255,255,.85); -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%); box-shadow: 0 10px 24px -12px rgba(90, 20, 60, .35); }
+  .app.plastilina .chipf { background: #fff; border: 0; box-shadow: var(--neu); border-radius: 18px; }
+  .chipf i { width: 26px; height: 26px; border-radius: 9px; display: grid; place-items: center; color: #fff; font-style: normal; font-size: 13px; }
+  .saludo h1 { font-size: 34px; font-weight: 900; line-height: 1.08; }
+  .app.cristal .saludo h1 { font-weight: 800; font-size: 36px; }
+  .saludo p { margin-top: 6px; font-size: 16px; color: var(--tinta2); }
+  .saludo .btn { margin-top: 20px; }
+  .info { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
+  .info .card { padding: 12px 10px; text-align: center; font-size: 12px; color: var(--tinta2); }
+  .info b { display: block; font-size: 15px; color: var(--tinta); margin-bottom: 2px; }
+  .app.plastilina .info .card { background: #fff; box-shadow: var(--neu); border-radius: 22px; }
+  .populares { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .mini { border: 0; padding: 16px 8px 14px; text-align: center; color: var(--tinta); }
+  .mini .ilu { font-size: 44px; }
+  .app.cristal .mini .ilu { margin: 0 auto; }
+  .mini b { display: block; margin-top: 10px; font-size: 13px; font-weight: 600; }
+  .mini small { display: block; font-size: 12px; color: var(--tinta2); margin-top: 2px; }
+  .mini .etiqueta { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); }
+  .fiesta { margin: 14px 0 4px; padding: 22px 20px; border-radius: 30px; color: #fff; overflow: hidden; position: relative;
+    background: radial-gradient(120% 90% at 90% 0%, #ff6aa8 0%, transparent 60%), linear-gradient(150deg, #b5174f, #e83387); box-shadow: 0 18px 34px -16px rgba(181, 23, 79, .6); }
+  .app.cristal .fiesta { background: radial-gradient(120% 90% at 90% 0%, rgba(255,214,120,.55) 0%, transparent 60%), linear-gradient(150deg, rgba(200,23,79,.92), rgba(232,51,135,.88)); border: 1px solid rgba(255,255,255,.5); }
+  .fiesta h2 { font-size: 28px; font-weight: 900; line-height: 1.05; }
+  .fiesta p { font-size: 14px; opacity: .93; margin-top: 8px; max-width: 210px; }
+  .fiesta .adorno { position: absolute; right: 16px; top: 14px; font-size: 70px; filter: drop-shadow(0 12px 10px rgba(60, 0, 20, .35)); }
+  .fiesta .btn { margin-top: 16px; width: auto; min-height: 48px; font-size: 15px; background: #fff; color: #b5174f; box-shadow: 0 10px 18px -10px rgba(60,0,20,.5); }
+
+  /* ============ C2 · Categorías (bento) ============ */
+  .pregunta { font-size: 32px; font-weight: 900; line-height: 1.08; margin: 18px 0 18px; }
+  .app.cristal .pregunta { font-weight: 800; }
+  .bento { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .tarjeta { border: 0; text-align: left; color: var(--tinta); padding: 18px; min-height: 168px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+  .tarjeta.ancha { grid-column: span 2; min-height: 190px; }
+  .app.plastilina .tarjeta { justify-content: flex-end; }
+  .app.plastilina .tarjeta .ilu { position: absolute; right: 14px; top: 12px; font-size: 72px; }
+  .app.plastilina .tarjeta.ancha .ilu { font-size: 104px; right: 36px; top: 16px; }
+  .tarjeta .pie { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; position: relative; }
+  .tarjeta b { font-size: 16px; font-weight: 700; display: block; }
+  .tarjeta small { display: block; font-size: 12px; color: var(--tinta2); margin-top: 2px; }
+
+  /* ============ C3 · Servicios de la categoría ============ */
+  .cabeza-cat { display: flex; align-items: center; gap: 16px; padding: 18px; margin: 16px 0 18px; }
+  .cabeza-cat .ilu { font-size: 56px; }
+  .cabeza-cat h1 { font-size: 26px; font-weight: 900; }
+  .lista { display: flex; flex-direction: column; gap: 12px; }
+  .servicio { display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px; border: 0; text-align: left; color: var(--tinta); }
+  .app.plastilina .servicio { background: #fff; box-shadow: 0 10px 26px -16px rgba(120, 60, 100, .35); border-radius: 24px; }
+  .servicio .txt { flex: 1; min-width: 0; }
+  .servicio b { display: block; font-size: 15px; }
+  .servicio small { font-size: 13px; color: var(--tinta2); }
+  .servicio .precio { font-weight: 800; font-size: 16px; font-family: var(--titulos); }
+  .servicio .etiqueta { margin-left: 6px; vertical-align: 2px; }
+
+  /* ============ C4 · Hora ============ */
+  .elegido { display: flex; align-items: center; gap: 14px; padding: 14px; margin: 16px 0 6px; }
+  .app.plastilina .elegido { border-radius: 24px; }
+  .elegido .ilu { font-size: 38px; }
+  .elegido b { display: block; font-size: 15px; }
+  .elegido small { font-size: 13px; color: var(--tinta2); }
+  .elegido button { margin-left: auto; border: 0; background: none; color: var(--fucsia); font-weight: 700; font-size: 14px; }
+  .profes { display: flex; gap: 14px; overflow-x: auto; padding: 4px 2px 6px; scrollbar-width: none; }
+  .profe { display: flex; flex-direction: column; align-items: center; gap: 7px; border: 0; background: none; font-size: 12px; font-weight: 600; flex: none; }
+  .profe span { width: 58px; height: 58px; border-radius: 20px; display: grid; place-items: center; font-size: 28px; box-shadow: var(--neu); background: var(--tono, #fff); }
+  .app.cristal .profe span { border-radius: 50%; background: rgba(255,255,255,.7); }
+  .profe.sel span { outline: 3px solid var(--fucsia); outline-offset: 2px; }
+  .dias { display: flex; gap: 10px; overflow-x: auto; padding: 6px 4px 14px; margin: 0 -4px; scrollbar-width: none; }
+  .dias::-webkit-scrollbar, .profes::-webkit-scrollbar { display: none; }
+  .dia { flex: none; width: 62px; padding: 11px 0; border-radius: 22px; border: 0; background: var(--blanco); text-align: center; color: var(--tinta); box-shadow: var(--neu); position: relative; }
+  .dia small { display: block; font-size: 12px; color: var(--tinta2); }
+  .dia b { display: block; font-size: 19px; font-family: Nunito, sans-serif; font-weight: 900; margin-top: 2px; }
+  .dia:disabled { opacity: .38; box-shadow: none; background: transparent; }
+  .dia .marquita { position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%); font-size: 12px; }
+  .app.plastilina .dia.sel { background: linear-gradient(180deg, #ffd3e5, #ffbfd9); box-shadow: 0 12px 22px -10px rgba(232, 51, 135, .5); }
+  .app.cristal .dia.sel { background: linear-gradient(145deg, #f04593, #d92c7b); color: #fff; box-shadow: 0 12px 22px -10px rgba(160, 25, 90, .6); }
+  .app.cristal .dia.sel small { color: rgba(255,255,255,.85); }
+  .horas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .hora { min-height: 50px; border: 0; border-radius: 18px; background: var(--blanco); font-weight: 600; font-size: 15px; color: var(--tinta); box-shadow: var(--neu); }
+  .hora.sel { background: var(--tinta); color: #fff; box-shadow: 0 12px 22px -10px rgba(42, 37, 64, .55); }
+  .app.cristal .hora.sel { background: linear-gradient(145deg, #f04593, #d92c7b); }
+  .hora:disabled { opacity: .35; box-shadow: none; background: transparent; text-decoration: line-through; }
+  .franja { font-size: 13px; font-weight: 600; color: var(--tinta2); margin: 16px 0 8px; display: flex; align-items: center; gap: 6px; }
+
+  /* ============ C5 · Datos ============ */
+  .campo-grupo { margin-bottom: 14px; }
+  .campo-grupo label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 7px; }
+  .campo { width: 100%; height: 54px; padding: 0 18px; border-radius: 18px; font: 500 16px Inter, sans-serif; color: var(--tinta); border: 2px solid transparent; }
+  .app.plastilina .campo { background: #fff; box-shadow: inset 2px 2px 6px rgba(190,150,175,.25); }
+  .app.cristal .campo { background: rgba(255,255,255,.7); border: 1px solid rgba(255,255,255,.95); box-shadow: inset 2px 2px 6px rgba(150,110,135,.18); }
+  .campo:focus { outline: none; border-color: var(--fucsia); }
+  .resumen-mini { padding: 16px; margin: 16px 0 20px; display: flex; gap: 14px; align-items: center; }
+  .resumen-mini .ilu { font-size: 34px; }
+  .resumen-mini b { display: block; font-size: 15px; }
+  .resumen-mini small { font-size: 13px; color: var(--tinta2); }
+  .nota { font-size: 12px; color: var(--tinta2); line-height: 1.5; margin-top: 4px; }
+
+  /* ============ C6 · Confirmada ============ */
+  .exito { text-align: center; }
+  .exito .hero { height: 250px; }
+  .exito .hero img { width: 170px; height: 170px; }
+  .exito h1 { font-size: 32px; font-weight: 900; }
+  .exito > p { margin-top: 6px; color: var(--tinta2); font-size: 15px; }
+  .ticket { margin: 22px 0 16px; padding: 6px 18px; text-align: left; }
+  .app.plastilina .ticket { background: #fff; box-shadow: 0 10px 30px -14px rgba(120, 60, 100, .28); }
+  .ticket .linea { display: flex; justify-content: space-between; gap: 12px; padding: 13px 0; font-size: 14px; }
+  .ticket .linea + .linea { border-top: 1px dashed var(--linea); }
+  .ticket .linea span { color: var(--tinta2); }
+  .ticket .linea b { text-align: right; }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .accion { border: 0; padding: 16px; text-align: left; color: var(--tinta); min-height: 96px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+  .accion .ilu { font-size: 30px; }
+  .accion b { font-size: 14px; }
+
+  /* ============ C7 · Mis citas ============ */
+  .proxima { padding: 18px; margin-top: 16px; }
+  .proxima .top { display: flex; gap: 14px; align-items: center; }
+  .proxima .ilu { font-size: 40px; }
+  .proxima .cuando { font-family: var(--titulos); font-size: 22px; font-weight: 900; margin: 14px 0 2px; }
+  .proxima .botones { display: flex; gap: 10px; margin-top: 16px; }
+  .pasada { display: flex; align-items: center; gap: 12px; padding: 14px; }
+  .app.plastilina .pasada { background: #fff; border-radius: 22px; box-shadow: 0 8px 22px -16px rgba(120,60,100,.35); }
+  .pasada .ilu { font-size: 28px; }
+  .pasada .txt { flex: 1; }
+  .pasada b { display: block; font-size: 14px; }
+  .pasada small { font-size: 12px; color: var(--tinta2); }
+  .pasada button { border: 0; background: none; color: var(--fucsia); font-weight: 700; font-size: 13px; }
+
+  /* ============ Dueñas ============ */
+  .titular { font-size: 40px; line-height: 1.04; font-weight: 900; margin-top: 150px; position: relative; z-index: 2; }
+  .app.cristal .titular { font-weight: 800; }
+  .titular em { font-style: normal; color: var(--fucsia); }
+  .app.cristal.nav-fuerte .titular em { color: #c8174f; }
+  .bajada { margin-top: 12px; font-size: 16px; line-height: 1.5; color: var(--tinta2); max-width: 300px; position: relative; z-index: 2; }
+  .acceso { margin-top: 24px; padding: 20px; }
+  .app.plastilina .acceso { background: #fff; box-shadow: 0 10px 30px -14px rgba(120, 60, 100, .28); }
+  .legal { margin-top: 14px; font-size: 12px; text-align: center; color: var(--tinta2); line-height: 1.6; }
+  .ventajas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+  .ventajas .card { padding: 16px; }
+  .ventajas .ancho { grid-column: span 2; }
+  .ventajas h3 { font-size: 15px; margin-top: 8px; }
+  .ventajas p { font-size: 13px; color: var(--tinta2); margin-top: 4px; line-height: 1.45; }
+  .ventajas .ilu { font-size: 30px; }
+  .num { font-size: 32px; font-weight: 900; font-family: var(--titulos); letter-spacing: -.02em; }
+  .otp { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 26px 0 18px; }
+  .otp input { height: 58px; text-align: center; font: 800 22px Nunito, Inter, sans-serif; border-radius: 16px; border: 2px solid transparent; color: var(--tinta); min-width: 0; }
+  .app.plastilina .otp input { background: #fff; box-shadow: var(--neu); }
+  .app.cristal .otp input { background: rgba(255,255,255,.7); border: 1px solid #fff; }
+  .otp input:focus { outline: none; border-color: var(--fucsia); }
+  .progreso { display: flex; gap: 6px; margin: 8px 0 24px; }
+  .progreso i { flex: 1; height: 6px; border-radius: 99px; background: rgba(255,255,255,.8); box-shadow: inset 1px 1px 3px rgba(150,110,135,.25); }
+  .progreso i.hecho { background: linear-gradient(90deg, #f04593, #e83387); box-shadow: none; }
+  .opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .op { padding: 18px 14px; text-align: left; border: 0; color: var(--tinta); }
+  .op .ilu { font-size: 30px; }
+  .op b { display: block; margin-top: 10px; font-size: 15px; }
+  .op.sel { outline: 3px solid var(--fucsia); outline-offset: -3px; }
+
+  .saludo-panel small { font-size: 13px; font-weight: 600; color: var(--tinta2); }
+  .saludo-panel .marca { font-size: 24px; }
+  .resumen { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+  .resumen .ancho { grid-column: span 2; }
+  .hoy { padding: 18px; }
+  .app.plastilina .hoy, .app.plastilina .enlace-card, .app.plastilina .bloque { background: #fff; box-shadow: 0 10px 30px -14px rgba(120, 60, 100, .28); }
+  .hoy .top, .bloque .top { display: flex; justify-content: space-between; align-items: baseline; }
+  .hoy h2, .bloque h2 { font-size: 20px; font-weight: 900; }
+  .app.cristal .hoy h2, .app.cristal .bloque h2 { font-weight: 800; }
+  .top > span { font-size: 13px; color: var(--tinta2); font-weight: 600; }
+  .cita { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px; border-radius: 20px; background: var(--tono, rgba(255,255,255,.65)); }
+  .app.cristal .cita { background: rgba(255,255,255,.65); }
+  .cita .h { font-weight: 800; font-family: var(--titulos); font-size: 16px; min-width: 50px; }
+  .cita .txt { flex: 1; min-width: 0; }
+  .cita b { display: block; font-size: 14px; }
+  .cita small { font-size: 12px; color: var(--tinta2); }
+  .cita .ilu { font-size: 26px; }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 800; color: #fff; flex: none; }
+  .metrica { padding: 16px; min-height: 128px; display: flex; flex-direction: column; justify-content: space-between; }
+  .metrica small { font-size: 13px; font-weight: 600; color: var(--tinta2); }
+  .enlace-card { padding: 18px; }
+  .enlace { font-size: 13px; font-weight: 600; color: var(--tinta2); background: var(--rosa); padding: 10px 12px; border-radius: 12px; margin: 10px 0 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .app.cristal .enlace { background: rgba(255,255,255,.7); }
+  .fila-btn { display: flex; gap: 10px; }
+  .aviso-fiesta { padding: 16px; display: flex; gap: 12px; align-items: center; }
+  .aviso-fiesta .ilu { font-size: 34px; }
+  .aviso-fiesta b { display: block; font-size: 14px; }
+  .aviso-fiesta small { font-size: 12px; color: var(--tinta2); }
+
+  /* Agenda */
+  .linea-tiempo { margin-top: 8px; }
+  .franja-h { display: flex; gap: 12px; min-height: 64px; }
+  .franja-h .hh { width: 48px; flex: none; font-size: 12px; font-weight: 700; color: var(--tinta2); padding-top: 14px; }
+  .franja-h .hueco { flex: 1; border-top: 1px dashed var(--linea); padding: 6px 0; }
+  .app.cristal .franja-h .hueco { border-top-color: rgba(120, 60, 100, .15); }
+  .bloque-cita { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 18px; background: var(--tono); border-left: 5px solid var(--color); }
+  .app.cristal .bloque-cita { background: rgba(255,255,255,.68); }
+  .bloque-cita b { display: block; font-size: 14px; }
+  .bloque-cita small { font-size: 12px; color: var(--tinta2); }
+  .bloque-cita .txt { flex: 1; }
+  .libre { font-size: 13px; color: var(--tinta2); padding: 14px 12px; border-radius: 18px; border: 2px dashed var(--linea); }
+  .app.cristal .libre { border-color: rgba(255,255,255,.9); }
+  .equipo { display: flex; gap: 8px; margin: 14px 0 4px; flex-wrap: wrap; }
+  .equipo span { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 99px; background: var(--blanco); box-shadow: var(--neu); }
+  .equipo i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+
+  /* Clientes */
+  .buscador { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 16px; border-radius: 18px; margin: 16px 0 14px; color: var(--tinta2); font-size: 15px; }
+  .app.plastilina .buscador { background: #fff; box-shadow: inset 2px 2px 6px rgba(190,150,175,.25); }
+  .cliente { display: flex; align-items: center; gap: 12px; padding: 14px; }
+  .app.plastilina .cliente { background: #fff; border-radius: 22px; box-shadow: 0 8px 22px -16px rgba(120,60,100,.35); }
+  .cliente .txt { flex: 1; min-width: 0; }
+  .cliente b { display: block; font-size: 15px; }
+  .cliente small { font-size: 12px; color: var(--tinta2); }
+  .cliente .visitas { text-align: right; font-size: 12px; color: var(--tinta2); }
+  .cliente .visitas b { font-size: 18px; color: var(--tinta); font-family: var(--titulos); }
+  .nueva { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--fucsia); background: var(--rosa); padding: 2px 7px; border-radius: 99px; margin-left: 6px; vertical-align: 2px; }
+
+  /* Más / ajustes */
+  .ajustes { padding: 6px 16px; margin-top: 14px; }
+  .app.plastilina .ajustes { background: #fff; box-shadow: 0 10px 30px -14px rgba(120, 60, 100, .28); }
+  .ajuste { display: flex; align-items: center; gap: 14px; padding: 14px 0; width: 100%; border: 0; background: none; text-align: left; color: var(--tinta); }
+  .ajuste + .ajuste { border-top: 1px solid var(--linea); }
+  .app.cristal .ajuste + .ajuste { border-top-color: rgba(120, 60, 100, .1); }
+  .ajuste .ilu { font-size: 22px; width: 40px; height: 40px; border-radius: 13px; background: var(--tono, var(--rosa)); filter: none !important; }
+  .ajuste .txt { flex: 1; }
+  .ajuste b { display: block; font-size: 15px; font-weight: 600; }
+  .ajuste small { font-size: 12px; color: var(--tinta2); }
+  .ajuste > svg { width: 18px; height: 18px; color: var(--tinta2); }
+  .segmentos { display: flex; padding: 4px; border-radius: 99px; background: #eef0f4; box-shadow: inset 3px 3px 6px #d8d2dc, inset -3px -3px 6px #fff; margin-top: 10px; }
+  .segmentos button { flex: 1; border: 0; background: none; min-height: 38px; border-radius: 99px; font-size: 13px; font-weight: 700; color: #9a93a6; }
+  .segmentos button.on { background: #fff; color: #db2777; box-shadow: 3px 3px 7px #d0c8d4, -2px -2px 6px #fff; }
+  .switch { position: relative; display: flex; align-items: center; width: 76px; height: 40px; padding: 4px; border: 0; border-radius: 999px; background: #eef0f4; box-shadow: inset 3px 3px 6px #cdd1d9, inset -3px -3px 6px #fff; flex: none; }
+  .switch .bola { position: absolute; top: 4px; left: 4px; width: 34px; height: 32px; border-radius: 999px; background: #f8f9fb; box-shadow: 3px 3px 7px #c4c8d0, -2px -2px 6px #fff; transform: translateX(34px); transition: transform .22s cubic-bezier(.4,0,.2,1); }
+  .switch[aria-checked="false"] .bola { transform: none; }
+  .switch span { position: relative; z-index: 1; flex: 1; text-align: center; font-size: 12px; font-weight: 800; color: #9ca3af; }
+  .switch[aria-checked="true"] span:last-of-type, .switch[aria-checked="false"] span:first-of-type { color: #db2777; }
+
+  /* Menú inferior de dueñas + botón + */
+  .menu { position: absolute; left: 14px; right: 14px; bottom: calc(14px + var(--bottom)); z-index: 20; display: none; justify-content: space-around; padding: 8px; border-radius: 28px;
+    background: rgba(255,255,255,.82); -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%); border: 1px solid rgba(255,255,255,.9);
+    box-shadow: 0 10px 30px -14px rgba(120, 60, 100, .4); }
+  .app[data-menu="1"] .menu, .app[data-fab="1"] .mas { display: flex; }
+  .menu button { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 62px; padding: 7px 0; border: 0; background: none; border-radius: 20px; font-size: 11px; font-weight: 600; color: var(--tinta2); }
+  .menu button.on { color: var(--fucsia); background: var(--rosa); }
+  .app.cristal .menu button.on { background: rgba(255,255,255,.9); box-shadow: 3px 3px 8px rgba(150,110,135,.22), -3px -3px 8px rgba(255,255,255,.9); }
+  .mas { position: absolute; right: 20px; bottom: calc(100px + var(--bottom)); z-index: 20; display: none; width: 60px; height: 60px; border-radius: 22px; border: 0; align-items: center; justify-content: center; }
+  .app.plastilina .mas { background: linear-gradient(180deg, #ffd3e5, #ffbfd9); color: var(--tinta); box-shadow: 0 14px 26px -10px rgba(232, 51, 135, .55); }
+  .app.cristal .mas { border-radius: 50%; background: linear-gradient(145deg, #f04593, #d92c7b); color: #fff; box-shadow: 6px 6px 14px rgba(160, 25, 90, .35), -5px -5px 12px rgba(255, 255, 255, .7); }
+  .mas svg { width: 28px; height: 28px; }
+
+  /* ============ Guía en español (no es parte de la app) ============ */
+  .pincel { position: absolute; right: 0; top: 56%; z-index: 40; width: 34px; height: 54px; border-radius: 16px 0 0 16px; border: 0; font-size: 17px;
+    background: rgba(31, 22, 48, .82); color: #fff; box-shadow: 0 8px 20px -8px rgba(31,22,48,.6); display: grid; place-items: center; }
+  .velo { position: absolute; inset: 0; z-index: 50; background: rgba(31, 22, 48, .45); opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s .25s; }
+  .velo.abierto { opacity: 1; visibility: visible; transition: opacity .25s; }
+  .hoja { position: absolute; left: 0; right: 0; bottom: 0; z-index: 51; background: #fff; color: #2a2540; border-radius: 28px 28px 0 0; padding: 10px 20px calc(24px + var(--bottom));
+    transform: translateY(105%); transition: transform .3s cubic-bezier(.2,.8,.2,1); max-height: 88%; overflow-y: auto; font-family: Inter, sans-serif; }
+  .hoja.abierta { transform: none; }
+  .hoja .agarre { width: 44px; height: 5px; border-radius: 99px; background: #e4dbe2; margin: 0 auto 14px; }
+  .hoja h3 { font: 800 18px Inter, sans-serif; letter-spacing: -.01em; }
+  .hoja .donde { font-size: 13px; color: #6b6478; margin: 6px 0 4px; line-height: 1.5; }
+  .hoja .grupo { margin-top: 16px; }
+  .hoja .grupo > b { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #8a8499; }
+  .eleccion { display: flex; gap: 8px; margin-top: 8px; }
+  .eleccion button { flex: 1; min-height: 46px; border-radius: 14px; border: 2px solid #efe6ec; background: #faf6f9; font-size: 14px; font-weight: 700; color: #2a2540; padding: 4px; }
+  .eleccion button.on { border-color: #e83387; background: #fde4ee; color: #b5174f; }
+  .hoja .cerrar { margin-top: 20px; width: 100%; min-height: 52px; border: 0; border-radius: 999px; background: #2a2540; color: #fff; font-weight: 700; font-size: 16px; }
+  .portada { position: absolute; inset: 0; z-index: 60; overflow-y: auto; padding: calc(var(--top) + 20px) 22px calc(28px + var(--bottom)); color: #2a2540;
+    background: radial-gradient(70% 40% at 15% 0%, #ffe1ee 0%, transparent 70%), radial-gradient(60% 35% at 100% 15%, #efe8fd 0%, transparent 70%), #fdf6f9; }
+  .portada.oculta { display: none; }
+  .portada img { width: 76px; height: 76px; border-radius: 22px; box-shadow: 0 14px 24px -14px rgba(120,60,100,.5); }
+  .portada h1 { font: 900 30px/1.08 Nunito, Inter, sans-serif; margin-top: 16px; letter-spacing: -.01em; }
+  .portada > p { font-size: 15px; line-height: 1.55; color: #6b6478; margin-top: 10px; }
+  .estilo { display: block; width: 100%; text-align: left; border: 0; border-radius: 26px; padding: 18px; margin-top: 14px; position: relative; overflow: hidden; color: #2a2540; }
+  .estilo b { display: block; font: 900 20px Nunito, Inter, sans-serif; }
+  .estilo span { display: block; font-size: 13px; color: #5b5068; margin-top: 4px; line-height: 1.45; max-width: 220px; }
+  .estilo .muestra { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 46px; }
+  .estilo-cristal { background: radial-gradient(60% 80% at 90% 20%, #ffc9a8 0%, transparent 70%), radial-gradient(60% 80% at 70% 100%, #d9c2ff 0%, transparent 70%), linear-gradient(160deg, #ffd3e6, #fbe9ff); }
+  .estilo-cristal .muestra { width: 70px; height: 70px; border-radius: 22px; display: grid; place-items: center; font-size: 34px; background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.85); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  .estilo-plastilina { background: #fff1de; box-shadow: 6px 6px 16px rgba(190, 150, 175, .35), -6px -6px 16px rgba(255, 255, 255, .95); }
+  .estilo-plastilina .muestra { filter: drop-shadow(0 12px 10px rgba(120, 60, 100, .25)); font-size: 54px; }
+  .portada .pasos { margin-top: 22px; padding: 16px; border-radius: 20px; background: #fff; font-size: 13px; line-height: 1.6; color: #5b5068; box-shadow: 0 10px 30px -18px rgba(120,60,100,.35); }
+  .portada .pasos b { color: #2a2540; }
+  .aviso { position: absolute; left: 20px; right: 20px; bottom: calc(110px + var(--bottom)); z-index: 45; padding: 14px 16px; border-radius: 18px; background: rgba(31, 22, 48, .92); color: #fff;
+    font-size: 14px; line-height: 1.45; opacity: 0; transform: translateY(10px); transition: opacity .25s, transform .25s; pointer-events: none; }
+  .aviso.ver { opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+<div class="app plastilina" id="app">
+  <div class="fondo fondo-plastilina solo-plastilina"></div>
+  <div class="fondo fondo-cristal solo-cristal"></div>
+  <div class="capa c1 solo-cristal" data-prof="0.15"></div>
+  <div class="capa c2 solo-cristal" data-prof="0.3"></div>
+  <div class="capa c3 solo-cristal" data-prof="0.45"></div>
+  <div class="copos solo-nav" id="copos" aria-hidden="true"></div>
+  <div class="guirnalda solo-fuerte" id="guirnalda" aria-hidden="true"></div>
+
+  <!-- ===================================================== APP DE CLIENTAS ===================================================== -->
+  <section class="pantalla" id="c-inicio" data-nombre="Bienvenida de la clienta" data-nota="Lo primero que ve la clienta al abrir el enlace del salón. Toca «Book now» o un servicio popular.">
+    <div class="barra">
+      <div class="marca">Roma <b>Salon</b></div>
+      <button class="redondo" data-ir="c-mis" aria-label="My appointments"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="4"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></button>
+    </div>
+    <div class="solo-nav" style="margin-top:12px"><span class="pastilla">🎄 Happy holidays</span></div>
+    <div class="hero no-fuerte">
+      <div class="halo"></div>
+      <img src="roma.png" alt="">
+      <span class="adorno ilu no-nav" style="top:22px; right:62px">✨</span>
+      <span class="adorno ilu solo-nav" style="top:22px; right:62px">🎀</span>
+      <div class="chipf solo-cristal" style="left:0; top:40px" data-prof="0.6"><i style="background:#16a34a">●</i>Open now</div>
+      <div class="chipf solo-cristal" style="right:0; bottom:44px" data-prof="0.9"><i style="background:#e9b949">★</i>4.9 · 128 reviews</div>
+    </div>
+    <div class="saludo no-fuerte">
+      <h1 class="no-nav"><span id="saludo-hora">Good morning</span> <span class="ilu">💅</span></h1>
+      <p class="no-nav">Your next look is waiting.</p>
+      <h1 class="solo-nav">Holiday ready? <span class="ilu">✨</span></h1>
+      <p class="solo-nav">Book your festive look before Dec 24.</p>
+      <button class="btn btn-principal" data-ir="c-servicios">Book now <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="fiesta solo-fuerte">
+      <span class="adorno">🎁</span>
+      <h2>Holiday<br>glow-up</h2>
+      <p>Book before Dec 24. Gift cards available at the salon.</p>
+      <button class="btn" data-ir="c-servicios">Book my look <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="info">
+      <div class="card"><b>★ 4.9</b>128 reviews</div>
+      <div class="card"><b>Brickell</b>Miami, FL</div>
+      <div class="card"><b>9–7</b>Open today</div>
+    </div>
+    <p class="seccion"><span class="no-nav">Popular picks</span><span class="solo-nav">Holiday picks</span></p>
+    <div class="populares" id="populares"></div>
+  </section>
+
+  <section class="pantalla" id="c-servicios" data-nombre="Elegir categoría (bento)" data-nota="Las categorías del salón en tarjetas de distinto tamaño. Toca una para ver sus servicios.">
+    <div class="barra">
+      <button class="redondo" data-atras aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
+      <button class="redondo" data-aviso="En la app real aquí se busca un servicio por nombre." aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button>
+    </div>
+    <h1 class="pregunta">What would you<br>like today?</h1>
+    <div class="bento" id="bento"></div>
+  </section>
+
+  <section class="pantalla" id="c-lista" data-nombre="Servicios de la categoría" data-nota="Precio y duración de cada servicio. Toca uno para elegir profesional, día y hora.">
+    <div class="barra">
+      <button class="redondo" data-atras aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
+      <div class="titulo">Choose a service</div>
+      <span class="vacio"></span>
+    </div>
+    <div class="cabeza-cat card" id="cabeza-cat"></div>
+    <div class="lista" id="lista-servicios"></div>
+  </section>
+
+  <section class="pantalla con-abajo" id="c-hora" data-nombre="Profesional, día y hora" data-nota="Los días cerrados salen apagados; en Navidad el 25 sale cerrado. Elige una hora y continúa.">
+    <div class="barra">
+      <button class="redondo" data-atras aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
+      <div class="titulo">Pick a time</div>
+      <span class="vacio"></span>
+    </div>
+    <div class="elegido card" id="elegido"></div>
+    <p class="seccion">With</p>
+    <div class="profes" id="profes"></div>
+    <p class="seccion"><span id="mes">December</span><span class="solo-fuerte" style="color:#b4233c; font-size:12px">Last slots before Christmas</span></p>
+    <div class="dias" id="dias"></div>
+    <div id="horas"></div>
+    <div class="abajo"><button class="btn btn-principal" id="btn-hora" data-ir="c-datos" disabled>Choose a time</button></div>
+  </section>
+
+  <section class="pantalla con-abajo" id="c-datos" data-nombre="Datos de la clienta" data-nota="La clienta deja nombre, teléfono y correo. La confirmación le llega por correo.">
+    <div class="barra">
+      <button class="redondo" data-atras aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
+      <div class="titulo">Almost done</div>
+      <span class="vacio"></span>
+    </div>
+    <div class="resumen-mini card" id="resumen-mini"></div>
+    <div class="campo-grupo"><label for="f-nombre">Your name</label><input id="f-nombre" class="campo" autocomplete="name" placeholder="First and last name" value="Emily Carter"></div>
+    <div class="campo-grupo"><label for="f-tel">Phone</label><input id="f-tel" class="campo" type="tel" autocomplete="tel" placeholder="(305) 555-0123" value="(305) 555-0123"></div>
+    <div class="campo-grupo"><label for="f-correo">Email</label><input id="f-correo" class="campo" type="email" autocomplete="email" placeholder="you@example.com" value="emily@example.com"></div>
+    <div class="campo-grupo"><label for="f-nota">Note for the salon <span class="gris" style="font-weight:500">(optional)</span></label><input id="f-nota" class="campo" placeholder="Allergies, nail shape, inspo…"></div>
+    <p class="nota">Free cancellation up to 24 h before. We'll send a reminder the day before.</p>
+    <div class="abajo"><button class="btn btn-principal" id="btn-confirmar">Confirm booking <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+  </section>
+
+  <section class="pantalla" id="c-ok" data-nombre="Cita confirmada" data-nota="Roma celebra. Desde aquí la clienta la añade a su calendario o va a «Mis citas».">
+    <div class="exito">
+      <div class="hero">
+        <div class="halo"></div>
+        <img src="roma.png" alt="">
+        <span class="adorno ilu" style="left:36px; top:26px">🎉</span>
+        <span class="adorno ilu" style="right:40px; top:56px">💖</span>
+        <span class="adorno ilu no-nav" style="left:66px; bottom:24px">✨</span>
+        <span class="adorno ilu solo-nav" style="left:66px; bottom:24px">🎄</span>
+      </div>
+      <h1>You're booked!</h1>
+      <p id="ok-correo">We sent the details to your email.</p>
+      <div class="ticket card" id="ticket"></div>
+      <div class="dos">
+        <button class="accion card pulsable" style="--tono:var(--cielo)" data-aviso="En la app real esto añade la cita a Google, Apple u Outlook."><span class="ilu en-ficha">📅</span><b>Add to calendar</b></button>
+        <button class="accion card pulsable" style="--tono:var(--crema)" data-ir="c-mis"><span class="ilu en-ficha">🗓️</span><b>My bookings</b></button>
+      </div>
+      <button class="btn btn-suave" style="margin-top:14px" data-inicio="c-inicio">Back to the salon</button>
+    </div>
+  </section>
+
+  <section class="pantalla" id="c-mis" data-nombre="Mis citas" data-nota="La próxima cita con cambiar o cancelar, y las anteriores con «Book again».">
+    <div class="barra">
+      <button class="redondo" data-atras aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
+      <div class="titulo">My bookings</div>
+      <span class="vacio"></span>
+    </div>
+    <p class="seccion">Upcoming</p>
+    <div class="proxima card blanca" id="proxima"></div>
+    <p class="seccion">Past</p>
+    <div class="lista">
+      <div class="pasada card" style="--tono:rgba(255,255,255,.55)"><span class="ilu en-ficha" style="--tono:var(--lila)">👁️</span><div class="txt"><b>Lash lift</b><small>Nov 12 · with Karen</small></div><button data-ir="c-servicios">Book again</button></div>
+      <div class="pasada card" style="--tono:rgba(255,255,255,.55)"><span class="ilu en-ficha" style="--tono:var(--crema)">💇‍♀️</span><div class="txt"><b>Blowout</b><small>Oct 30 · with Lucía</small></div><button data-ir="c-servicios">Book again</button></div>
+      <div class="pasada card" style="--tono:rgba(255,255,255,.55)"><span class="ilu en-ficha" style="--tono:var(--rosa)">💅</span><div class="txt"><b>Gel manicure</b><small>Oct 9 · with Aime</small></div><button data-ir="c-servicios">Book again</button></div>
+    </div>
+  </section>
+
+  <!-- ===================================================== APP DE DUEÑAS ===================================================== -->
+  <section class="pantalla" id="d-entrada" data-nombre="Entrada de dueñas" data-nota="Así entra la dueña: solo su correo y un código, sin contraseña. Prueba «Send me the code».">
+    <div class="barra">
+      <div class="marca" style="display:flex; align-items:center; gap:10px"><img src="roma.png" alt="" style="width:40px; height:40px; border-radius:13px; box-shadow:var(--neu)">Book With Roma</div>
+      <button class="switch" role="switch" aria-checked="true" aria-label="English" data-switch><i class="bola"></i><span>ES</span><span>EN</span></button>
+    </div>
+    <div style="position:relative; display:flow-root">
+      <div class="chipf" style="left:0; top:44px" data-prof="0.6"><i style="background:#e83387">✓</i><span class="no-nav">Booking confirmed · 9:00 AM</span><span class="solo-nav">Dec 24 · 3 slots left</span></div>
+      <div class="chipf" style="right:0; top:98px" data-prof="0.9"><i style="background:#16a34a">$</i>+$85 today</div>
+      <h1 class="titular">Your salon,<br><em class="no-nav">fully booked.</em><em class="solo-nav">holiday booked.</em></h1>
+      <p class="bajada">Clients book online 24/7. You get every appointment by email.</p>
+    </div>
+    <form class="acceso card" onsubmit="return false">
+      <div class="campo-grupo"><label for="d-correo">Your email</label><input id="d-correo" class="campo" type="email" placeholder="you@example.com" value="aime@romasalon.com" autocomplete="email"></div>
+      <button class="btn btn-principal" type="button" data-ir="d-codigo">Send me the code <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <p class="legal">No password. By continuing you agree to the Terms and Privacy Policy.</p>
+    </form>
+    <div class="ventajas">
+      <div class="card ancho" style="--tono:var(--rosa)"><span class="ilu en-ficha" style="--tono:var(--rosa)">📅</span><h3>Online booking, 24/7</h3><p>Share one link. Clients pick service, time and stylist.</p></div>
+      <div class="card" style="--tono:var(--crema)"><span class="ilu en-ficha" style="--tono:var(--crema)">🔔</span><h3>Reminders</h3><p>Fewer no-shows.</p></div>
+      <div class="card" style="--tono:var(--menta)"><div class="num" style="color:var(--fucsia)">5 min</div><p>to set up</p></div>
+    </div>
+    <button class="btn btn-suave" style="margin-top:14px" data-ir="d-alta">New here? Create your salon</button>
+  </section>
+
+  <section class="pantalla con-abajo" id="d-codigo" data-nombre="Código de acceso" data-nota="Llega un código de 6 cifras al correo. Aquí ya viene puesto: toca «Verify».">
+    <div class="barra">
+      <button class="redondo" data-atras aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
+      <span></span><span class="vacio"></span>
+    </div>
+    <div style="text-align:center; margin-top:30px"><span class="ilu" style="font-size:72px">💌</span></div>
+    <h1 class="pregunta" style="text-align:center">Check your email</h1>
+    <p class="gris" style="text-align:center; font-size:15px; line-height:1.5">We sent a 6-digit code to<br><b style="color:var(--tinta)">aime@romasalon.com</b></p>
+    <div class="otp"><input value="4" inputmode="numeric" maxlength="1" aria-label="Digit 1"><input value="8" inputmode="numeric" maxlength="1" aria-label="Digit 2"><input value="2" inputmode="numeric" maxlength="1" aria-label="Digit 3"><input value="9" inputmode="numeric" maxlength="1" aria-label="Digit 4"><input value="1" inputmode="numeric" maxlength="1" aria-label="Digit 5"><input value="6" inputmode="numeric" maxlength="1" aria-label="Digit 6"></div>
+    <p class="gris" style="text-align:center; font-size:14px">Didn't get it? <b style="color:var(--fucsia)">Resend in 0:42</b></p>
+    <div style="flex:1; min-height:120px"></div>
+    <div class="abajo"><button class="btn btn-principal" data-inicio="d-inicio">Verify <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+  </section>
+
+  <section class="pantalla con-abajo" id="d-alta" data-nombre="Alta de un salón nuevo (paso 2 de 6)" data-nota="Un paso del alta: la dueña marca lo que ofrece y la app le propone servicios y precios.">
+    <div class="barra">
+      <button class="redondo" data-atras aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
+      <span class="gris" style="font-size:13px; font-weight:700">Step 2 of 6</span>
+      <span class="vacio"></span>
+    </div>
+    <div class="progreso" aria-hidden="true"><i class="hecho"></i><i class="hecho"></i><i></i><i></i><i></i><i></i></div>
+    <h1 class="pregunta" style="margin-top:0">What do you offer?</h1>
+    <p class="gris" style="font-size:15px; margin:-6px 0 20px">Pick up to 4. We'll suggest services and prices you can edit.</p>
+    <div class="opciones">
+      <button class="op card sel" style="--tono:var(--rosa)"><span class="ilu en-ficha" style="--tono:var(--rosa)">💅</span><b>Nails</b></button>
+      <button class="op card" style="--tono:var(--crema)"><span class="ilu en-ficha" style="--tono:var(--crema)">💇‍♀️</span><b>Hair salon</b></button>
+      <button class="op card sel" style="--tono:var(--lila)"><span class="ilu en-ficha" style="--tono:var(--lila)">👁️</span><b>Brows &amp; lashes</b></button>
+      <button class="op card" style="--tono:var(--cielo)"><span class="ilu en-ficha" style="--tono:var(--cielo)">💈</span><b>Barber</b></button>
+      <button class="op card" style="--tono:var(--durazno)"><span class="ilu en-ficha" style="--tono:var(--durazno)">💄</span><b>Makeup</b></button>
+      <button class="op card" style="--tono:var(--menta)"><span class="ilu en-ficha" style="--tono:var(--menta)">🧖‍♀️</span><b>Skin &amp; spa</b></button>
+    </div>
+    <div class="abajo"><button class="btn btn-principal" data-inicio="d-inicio">Continue <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+  </section>
+
+  <section class="pantalla con-menu" id="d-inicio" data-menu="inicio" data-nombre="Inicio del panel" data-nota="El resumen del día en bloques (bento): citas de hoy, dinero de la semana, clientas nuevas y el enlace para compartir.">
+    <div class="barra saludo-panel">
+      <div><small id="saludo-duena">Good morning, Aime</small><div class="marca">Roma Salon</div></div>
+      <button class="redondo" data-ir-menu="d-mas" aria-label="Profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
+    </div>
+    <div class="resumen">
+      <div class="aviso-fiesta card ancho solo-nav" style="--tono:#fde3e3"><span class="ilu en-ficha" style="--tono:#fde3e3">🎄</span><div><b>Holiday look is on</b><small>Dec 24 has 3 slots left · ends Dec 31</small></div></div>
+      <section class="hoy card ancho">
+        <div class="top"><h2>Today</h2><span id="hoy-n">5 appointments</span></div>
+        <div class="cita" style="--tono:var(--rosa)"><span class="h">9:00</span><div class="txt"><b>Lucía M.</b><small>Gel manicure · Aime</small></div><span class="ilu">💅</span></div>
+        <div class="cita" style="--tono:var(--lila)"><span class="h">10:30</span><div class="txt"><b>Karen P.</b><small>Lash lift · Karen</small></div><span class="ilu">👁️</span></div>
+        <div class="cita" style="--tono:var(--crema)"><span class="h">12:00</span><div class="txt"><b>Free slot</b><small>Share your link to fill it</small></div><span class="ilu">🔗</span></div>
+        <button class="btn btn-suave chico" style="margin-top:14px" data-ir-menu="d-agenda">See full day</button>
+      </section>
+      <section class="metrica card" style="--tono:var(--menta)"><small>This week</small><div class="num">$1,240</div><span class="ok" style="align-self:flex-start">▲ 12%</span></section>
+      <section class="metrica card" style="--tono:var(--cielo)"><small>New clients</small><div class="num">8</div><small>this month</small></section>
+      <section class="enlace-card card ancho">
+        <h2 style="font-size:17px">Your booking link</h2>
+        <div class="enlace">bookwithroma.com/?s=roma-salon</div>
+        <div class="fila-btn">
+          <button class="btn btn-suave chico" data-aviso="Enlace copiado (de prueba).">Copy</button>
+          <button class="btn btn-principal chico" data-aviso="En la app real esto abre WhatsApp, Instagram o mensajes para compartir el enlace.">Share</button>
+        </div>
+      </section>
+      <section class="metrica card" style="--tono:var(--crema); min-height:110px"><span class="ilu en-ficha" style="font-size:28px; --tono:var(--crema)">👩‍🎨</span><div><b>Team</b><br><small>3 stylists</small></div></section>
+      <section class="metrica card" style="--tono:var(--durazno); min-height:110px"><span class="ilu en-ficha" style="font-size:28px; --tono:var(--durazno)">🔔</span><div><b>Reminders</b><br><small style="color:#15803d">On · email</small></div></section>
+    </div>
+  </section>
+
+  <section class="pantalla con-menu" id="d-agenda" data-menu="agenda" data-nombre="Agenda del día" data-nota="El día por horas, con el color de cada profesional y los huecos libres.">
+    <div class="barra">
+      <div class="marca">Calendar</div>
+      <button class="redondo" data-aviso="En la app real aquí se cambia a vista de semana." aria-label="Week view"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="4"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></button>
+    </div>
+    <div class="dias" id="dias-duena" style="margin-top:12px"></div>
+    <div class="equipo"><span style="--c:#e83387"><i></i>Aime</span><span style="--c:#8b5cf6"><i></i>Karen</span><span style="--c:#f59e0b"><i></i>Lucía</span></div>
+    <div class="linea-tiempo" id="linea-tiempo"></div>
+  </section>
+
+  <section class="pantalla con-menu" id="d-clientes" data-menu="clientes" data-nombre="Clientas" data-nota="Lista de clientas con sus visitas; las nuevas del mes van marcadas.">
+    <div class="barra"><div class="marca">Clients</div><span class="gris" style="font-size:13px; font-weight:700">124 total</span></div>
+    <div class="buscador card"><svg viewBox="0 0 24 24" style="width:20px; height:20px"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>Search by name or phone</div>
+    <div class="lista" id="lista-clientes"></div>
+  </section>
+
+  <section class="pantalla con-menu" id="d-mas" data-menu="mas" data-nombre="Ajustes del salón" data-nota="Aquí la dueña elige el aspecto navideño (Off, Soft o Strong) y el idioma. Pruébalo: cambia la app al momento.">
+    <div class="barra"><div class="marca">Settings</div><span></span></div>
+    <div class="ajustes card">
+      <div class="ajuste" style="display:block">
+        <div style="display:flex; align-items:center; gap:14px"><span class="ilu" style="--tono:#fde3e3">🎄</span><div class="txt"><b>Holiday look</b><small>Your clients see it Dec 1–31</small></div></div>
+        <div class="segmentos" id="seg-navidad"><button data-nav="off">Off</button><button data-nav="suave">Soft</button><button data-nav="fuerte">Strong</button></div>
+      </div>
+      <div class="ajuste"><span class="ilu" style="--tono:var(--cielo)">🌐</span><div class="txt"><b>Language</b><small>Panel and emails</small></div><button class="switch" role="switch" aria-checked="true" aria-label="English" data-switch><i class="bola"></i><span>ES</span><span>EN</span></button></div>
+    </div>
+    <div class="ajustes card">
+      <button class="ajuste" data-aviso="En la app real: nombre, logo, dirección y fotos."><span class="ilu" style="--tono:var(--rosa)">💖</span><div class="txt"><b>Salon profile</b><small>Name, logo, address</small></div><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button class="ajuste" data-aviso="En la app real: servicios, precios y duración."><span class="ilu" style="--tono:var(--crema)">💅</span><div class="txt"><b>Services</b><small>16 services · 4 categories</small></div><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button class="ajuste" data-aviso="En la app real: profesionales y sus horarios."><span class="ilu" style="--tono:var(--lila)">👩‍🎨</span><div class="txt"><b>Team</b><small>3 stylists</small></div><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button class="ajuste" data-aviso="En la app real: horario de cada día y días cerrados."><span class="ilu" style="--tono:var(--menta)">🕘</span><div class="txt"><b>Opening hours</b><small>Mon–Sat · 9 AM – 7 PM</small></div><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button class="ajuste" data-aviso="En la app real: plan y facturación."><span class="ilu" style="--tono:var(--durazno)">💳</span><div class="txt"><b>Plan &amp; billing</b><small>Free trial · 12 days left</small></div><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+    <button class="btn btn-suave" style="margin-top:16px" data-inicio="d-entrada">Log out</button>
+  </section>
+
+  <button class="mas" data-aviso="En la app real aquí la dueña apunta una cita a mano." aria-label="New appointment"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <nav class="menu" aria-label="Panel">
+    <button data-ir-menu="d-inicio" data-m="inicio"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+    <button data-ir-menu="d-agenda" data-m="agenda"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="4"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>Calendar</button>
+    <button data-ir-menu="d-clientes" data-m="clientes"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 4a3 3 0 0 1 0 6M21 20a6 6 0 0 0-4-5.6"/></svg>Clients</button>
+    <button data-ir-menu="d-mas" data-m="mas"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>More</button>
+  </nav>
+
+  <!-- ===================================================== GUÍA (en español, fuera de la app) ===================================================== -->
+  <button class="pincel" id="pincel" aria-label="Cambiar estilo, Navidad o app">🎨</button>
+  <div class="aviso" id="aviso" role="status"></div>
+  <div class="velo" id="velo"></div>
+  <div class="hoja" id="hoja" role="dialog" aria-modal="true" aria-labelledby="hoja-titulo" lang="es">
+    <div class="agarre"></div>
+    <h3 id="hoja-titulo">Estás viendo: <span id="hoja-pantalla"></span></h3>
+    <p class="donde" id="hoja-nota"></p>
+    <div class="grupo"><b>Estilo</b><div class="eleccion" data-grupo="estilo"><button data-v="cristal">Cristal y bento</button><button data-v="plastilina">Plastilina 3D</button></div></div>
+    <div class="grupo"><b>Navidad</b><div class="eleccion" data-grupo="navidad"><button data-v="off">Apagada</button><button data-v="suave">Suave</button><button data-v="fuerte">Fuerte</button></div></div>
+    <div class="grupo"><b>Ver la app de…</b><div class="eleccion" data-grupo="app"><button data-v="clientas">Clientas</button><button data-v="duenas">Dueñas</button></div></div>
+    <button class="cerrar" id="cerrar-hoja">Seguir mirando</button>
+    <p class="donde" style="text-align:center; margin-top:14px">Prototipo: se navega como la app real, pero no guarda ni envía nada. Los emojis son de relleno: en la app irán ilustraciones 3D propias.</p>
+  </div>
+
+  <div class="portada" id="portada" lang="es">
+    <img src="roma.png" alt="">
+    <h1>Book With Roma<br>propuesta de diseño</h1>
+    <p>Es la app de reservas para salones en EE. UU. Tócala como si fuera real: reserva una cita como clienta o entra al panel como dueña. Nada se guarda ni se envía.</p>
+    <p style="font-weight:700; color:#2a2540; margin-top:18px">Elige un estilo para empezar:</p>
+    <button class="estilo estilo-cristal" data-empezar="cristal"><b>Cristal y bento</b><span>Fondo de colores que se mueve, tarjetas transparentes, botones fucsia con relieve suave.</span><i class="muestra">💅</i></button>
+    <button class="estilo estilo-plastilina" data-empezar="plastilina"><b>Plastilina 3D</b><span>Tarjetas de colores pastel, ilustraciones grandes con volumen, todo redondeado y blandito.</span><i class="muestra">💅</i></button>
+    <div class="pasos">La pestaña <b>🎨</b> (en el borde derecho) cambia de estilo en cualquier momento, enciende la <b>Navidad suave o fuerte</b> y pasa de la app de <b>clientas</b> a la de <b>dueñas</b>.<br><br><b>Consejo:</b> en el móvil, «Añadir a pantalla de inicio» la abre a pantalla completa, como una app.</div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const app = document.getElementById('app');
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const svgFlecha = '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  const svgMas = '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
+
+  // ---------------------------------------------------------------- Datos de muestra
+  const CATS = [
+    { id: 'nails', nombre: 'Nails', ilu: '💅', tono: 'var(--rosa)', ancha: true, servicios: [
+      { n: 'Gel manicure', m: 60, p: 35, fiesta: true }, { n: 'Classic manicure', m: 40, p: 22 }, { n: 'Gel pedicure', m: 60, p: 45 },
+      { n: 'Acrylic full set', m: 90, p: 60 }, { n: 'Festive nail art', m: 15, p: 10, soloNavidad: true }, { n: 'Nail art (add-on)', m: 15, p: 10, sinNavidad: true }] },
+    { id: 'hair', nombre: 'Hair', ilu: '💇‍♀️', tono: 'var(--crema)', servicios: [
+      { n: "Women's haircut", m: 45, p: 45 }, { n: 'Party blowout', m: 40, p: 38, fiesta: true }, { n: 'Color & gloss', m: 120, p: 95 }, { n: 'Balayage', m: 180, p: 180 }] },
+    { id: 'lashes', nombre: 'Lashes & brows', ilu: '👁️', tono: 'var(--lila)', servicios: [
+      { n: 'Lash lift', m: 50, p: 65 }, { n: 'Classic lash set', m: 90, p: 110 }, { n: 'Brow lamination', m: 45, p: 55 }, { n: 'Brow tint', m: 20, p: 20 }] },
+    { id: 'spa', nombre: 'Skin & spa', ilu: '🧖‍♀️', tono: 'var(--cielo)', ancha: true, servicios: [
+      { n: 'Signature facial', m: 60, p: 75 }, { n: 'Glow facial', m: 50, p: 120, fiesta: true }, { n: 'Express facial', m: 30, p: 40 }] }
+  ];
+  const PROS = [{ n: 'Anyone', ilu: '✨', tono: '#fff' }, { n: 'Aime', ilu: '👩🏻', tono: 'var(--rosa)' }, { n: 'Karen', ilu: '👩🏽', tono: 'var(--lila)' }, { n: 'Lucía', ilu: '👩🏼', tono: 'var(--menta)' }];
+  const HORAS = { Morning: ['9:00', '9:30', '10:00', '10:30', '11:00', '11:30'], Afternoon: ['12:30', '1:00', '1:30', '2:30', '3:00', '4:00'], Evening: ['5:00', '5:30', '6:00'] };
+  const CLIENTES = [
+    ['Lucía M.', 'Gel manicure · Dec 2', 12, '#e83387'], ['Karen P.', 'Lash lift · Nov 28', 8, '#8b5cf6'], ['Daniela R.', 'Blowout · Nov 21', 5, '#f59e0b'],
+    ['Sofía G.', 'Signature facial · Dec 5', 2, '#10b981', true], ['María T.', 'Gel pedicure · Dec 6', 1, '#3b82f6', true], ['Ashley W.', 'Balayage · Nov 14', 4, '#ec4899'], ['Jessica L.', 'Brow lamination · Nov 3', 3, '#14b8a6']];
+  const AGENDA = [
+    ['9 AM', [['Lucía M.', 'Gel manicure · 60 min', 'Aime', '#e83387', 'var(--rosa)']]],
+    ['10 AM', [['Karen P.', 'Lash lift · 50 min', 'Karen', '#8b5cf6', 'var(--lila)'], ['Daniela R.', 'Party blowout · 40 min', 'Lucía', '#f59e0b', 'var(--crema)']]],
+    ['11 AM', []], ['12 PM', []],
+    ['1 PM', [['Sofía G.', 'Signature facial · 60 min', 'Karen', '#8b5cf6', 'var(--lila)']]],
+    ['2 PM', []],
+    ['3 PM', [['María T.', 'Gel pedicure · 60 min', 'Aime', '#e83387', 'var(--rosa)']]],
+    ['4 PM', []], ['5 PM', [['Ashley W.', 'Color & gloss · 120 min', 'Lucía', '#f59e0b', 'var(--crema)']]]];
+
+  const estado = { estilo: 'plastilina', navidad: 'off', cat: CATS[0], serv: CATS[0].servicios[0], pro: 0, dia: null, hora: null, reserva: null };
+
+  // ---------------------------------------------------------------- Fechas
+  const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+  const DIAS_SEM = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const MESES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const MES_CORTO = MESES.map((m) => m.slice(0, 3));
+  const proximos = Array.from({ length: 16 }, (_, i) => { const d = new Date(hoy); d.setDate(d.getDate() + i + 1); return d; });
+  const cerrado = (d) => d.getDay() === 0 || (d.getMonth() === 11 && d.getDate() === 25);
+  const fechaLarga = (d) => `${DIAS_SEM[d.getDay()]}, ${MES_CORTO[d.getMonth()]} ${d.getDate()}`;
+  const ampm = (h) => { const n = parseInt(h, 10); return `${h} ${n >= 9 && n <= 11 ? 'AM' : 'PM'}`; };
+  const h = new Date().getHours();
+  const saludo = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  $('#saludo-hora').textContent = saludo; $('#saludo-duena').textContent = saludo + ', Aime';
+
+  // ---------------------------------------------------------------- Pintar listas
+  const ficha = (ilu, tono, extra = '') => `<span class="ilu en-ficha" style="--tono:${tono}${extra}">${ilu}</span>`;
+  function pintarPopulares() {
+    const lista = [[CATS[0], CATS[0].servicios[0]], [CATS[1], CATS[1].servicios[1]], [CATS[2], CATS[2].servicios[0]]];
+    $('#populares').innerHTML = lista.map(([c, s], i) => `<button class="mini card pulsable" style="--tono:${c.tono}" data-pop="${i}">
+      ${s.fiesta ? '<span class="etiqueta solo-nav">Holiday</span>' : ''}${ficha(c.ilu, c.tono)}<b>${s.n}</b><small>$${s.p}</small></button>`).join('');
+    $$('[data-pop]').forEach((b) => b.addEventListener('click', () => { const [c, s] = lista[+b.dataset.pop]; estado.cat = c; elegirServicio(s); }));
+  }
+  function pintarBento() {
+    $('#bento').innerHTML = CATS.map((c, i) => `<button class="tarjeta card pulsable ${c.ancha ? 'ancha' : ''}" style="--tono:${c.tono}" data-cat="${i}">
+      ${ficha(c.ilu, c.tono)}<div class="pie"><div><b>${c.nombre}</b><small>${c.servicios.filter((s) => !s.soloNavidad).length} services · from $${Math.min(...c.servicios.map((s) => s.p))}</small></div><span class="flechita">${svgFlecha}</span></div></button>`).join('');
+    $$('[data-cat]').forEach((b) => b.addEventListener('click', () => { estado.cat = CATS[+b.dataset.cat]; pintarLista(); ir('c-lista'); }));
+  }
+  function pintarLista() {
+    const c = estado.cat;
+    $('#cabeza-cat').style.setProperty('--tono', c.tono);
+    $('#cabeza-cat').innerHTML = `${ficha(c.ilu, c.tono)}<div><h1>${c.nombre}</h1><small class="gris">Prices include all prep</small></div>`;
+    $('#lista-servicios').innerHTML = c.servicios.map((s, i) => `<button class="servicio card pulsable ${s.soloNavidad ? 'solo-nav' : ''} ${s.sinNavidad ? 'no-nav' : ''}" data-serv="${i}">
+      <div class="txt"><b>${s.n}${s.fiesta ? '<span class="etiqueta solo-nav">Holiday</span>' : ''}</b><small>${s.m} min</small></div><span class="precio">$${s.p}</span><span class="flechita">${svgMas}</span></button>`).join('');
+    $$('[data-serv]').forEach((b) => b.addEventListener('click', () => elegirServicio(c.servicios[+b.dataset.serv])));
+  }
+  function elegirServicio(s) {
+    estado.serv = s; estado.hora = null;
+    if (!estado.dia || cerrado(estado.dia)) estado.dia = proximos.find((d) => !cerrado(d));
+    pintarHora(); ir('c-hora');
+  }
+  function pintarHora() {
+    const c = estado.cat, s = estado.serv;
+    $('#elegido').style.setProperty('--tono', c.tono);
+    $('#elegido').innerHTML = `${ficha(c.ilu, c.tono)}<div><b>${s.n}</b><small>${s.m} min · $${s.p}</small></div><button data-atras>Change</button>`;
+    $('#profes').innerHTML = PROS.map((p, i) => `<button class="profe ${i === estado.pro ? 'sel' : ''}" data-pro="${i}"><span style="--tono:${p.tono}">${p.ilu}</span>${p.n}</button>`).join('');
+    $('#mes').textContent = MESES[estado.dia.getMonth()];
+    $('#dias').innerHTML = proximos.map((d, i) => {
+      const nav = d.getMonth() === 11 && d.getDate() === 24 ? '<span class="marquita solo-nav">🎄</span>' : '';
+      return `<button class="dia ${d === estado.dia ? 'sel' : ''}" data-dia="${i}" ${cerrado(d) ? 'disabled' : ''}><small>${DIAS_SEM[d.getDay()]}</small><b>${d.getDate()}</b>${nav}</button>`;
+    }).join('');
+    // Ocupadas "al azar" pero fijas para cada día.
+    const semilla = estado.dia.getDate();
+    $('#horas').innerHTML = Object.entries(HORAS).map(([franja, lista]) => `<p class="franja">${franja === 'Morning' ? '☀️' : franja === 'Afternoon' ? '🌤️' : '🌙'} ${franja}</p>
+      <div class="horas">${lista.map((t, i) => `<button class="hora ${t === estado.hora ? 'sel' : ''}" data-hora="${t}" ${(i * 7 + semilla) % 5 === 0 ? 'disabled' : ''}>${t}</button>`).join('')}</div>`).join('');
+    const b = $('#btn-hora');
+    b.disabled = !estado.hora;
+    b.innerHTML = estado.hora ? `Book ${fechaLarga(estado.dia).replace(',', '')} · ${ampm(estado.hora)} ${svgFlecha}` : 'Choose a time';
+    $$('[data-pro]').forEach((x) => x.addEventListener('click', () => { estado.pro = +x.dataset.pro; pintarHora(); }));
+    $$('[data-dia]').forEach((x) => x.addEventListener('click', () => { estado.dia = proximos[+x.dataset.dia]; estado.hora = null; pintarHora(); }));
+    $$('[data-hora]').forEach((x) => x.addEventListener('click', () => { estado.hora = x.dataset.hora; pintarHora(); }));
+    $$('#elegido [data-atras]').forEach((x) => x.addEventListener('click', () => history.back()));
+  }
+  function pintarDatos() {
+    const c = estado.cat, s = estado.serv;
+    $('#resumen-mini').style.setProperty('--tono', c.tono);
+    $('#resumen-mini').innerHTML = `${ficha(c.ilu, c.tono)}<div><b>${s.n} · $${s.p}</b><small>${fechaLarga(estado.dia)} · ${ampm(estado.hora)} · ${PROS[estado.pro].n}</small></div>`;
+  }
+  function confirmar() {
+    const nombre = $('#f-nombre').value.trim() || 'there';
+    estado.reserva = { c: estado.cat, s: estado.serv, d: estado.dia, h: estado.hora, pro: PROS[estado.pro].n === 'Anyone' ? 'Aime' : PROS[estado.pro].n };
+    const r = estado.reserva;
+    const t = $('#ticket'); t.innerHTML = '';
+    [['Service', `${r.s.n} · ${r.s.m} min`], ['When', `${fechaLarga(r.d)} · ${ampm(r.h)}`], ['With', r.pro], ['Total', `$${r.s.p}`], ['Name', nombre]].forEach(([k, v]) => {
+      const fila = document.createElement('div'); fila.className = 'linea';
+      const a = document.createElement('span'); a.textContent = k; const b = document.createElement('b'); b.textContent = v;
+      fila.append(a, b); t.append(fila);
+    });
+    pintarProxima();
+    ir('c-ok');
+  }
+  function pintarProxima() {
+    const r = estado.reserva || { c: CATS[0], s: CATS[0].servicios[0], d: proximos.find((d, i) => i > 2 && !cerrado(d)), h: '10:00', pro: 'Aime' };
+    $('#proxima').innerHTML = `<div class="top">${ficha(r.c.ilu, r.c.tono)}<div><b style="font-size:16px">${r.s.n}</b><br><small class="gris">${r.s.m} min · with ${r.pro} · $${r.s.p}</small></div></div>
+      <div class="cuando">${fechaLarga(r.d)} · ${ampm(r.h)}</div><small class="gris">Roma Salon · 1100 Brickell Ave, Miami</small>
+      <div class="botones"><button class="btn btn-suave chico" data-aviso="En la app real aquí se elige otro día u hora.">Reschedule</button><button class="btn btn-suave chico" style="color:#b4233c" data-aviso="En la app real pide confirmar y avisa al salón por correo.">Cancel</button></div>`;
+    enlazarAvisos($('#proxima'));
+  }
+  function pintarDuena() {
+    $('#dias-duena').innerHTML = [hoy, ...proximos.slice(0, 9)].map((d, i) => `<button class="dia ${i === 0 ? 'sel' : ''}" ${cerrado(d) ? 'disabled' : ''} data-ddia><small>${DIAS_SEM[d.getDay()]}</small><b>${d.getDate()}</b></button>`).join('');
+    $$('[data-ddia]').forEach((b) => b.addEventListener('click', () => { $$('[data-ddia]').forEach((x) => x.classList.remove('sel')); b.classList.add('sel'); }));
+    $('#linea-tiempo').innerHTML = AGENDA.map(([hh, citas]) => `<div class="franja-h"><div class="hh">${hh}</div><div class="hueco">${citas.length
+      ? citas.map(([n, s, p, col, tono]) => `<div class="bloque-cita" style="--color:${col}; --tono:${tono}; margin-bottom:6px"><div class="txt"><b>${n}</b><small>${s}</small></div><span class="avatar" style="background:${col}">${p[0]}</span></div>`).join('')
+      : '<div class="libre">Free · tap to add</div>'}</div></div>`).join('');
+    $('#lista-clientes').innerHTML = CLIENTES.map(([n, u, v, col, nueva]) => `<div class="cliente card" style="--tono:rgba(255,255,255,.55)"><span class="avatar" style="background:${col}; width:44px; height:44px; font-size:15px">${n.split(' ').map((x) => x[0]).join('')}</span>
+      <div class="txt"><b>${n}${nueva ? '<span class="nueva">New</span>' : ''}</b><small>Last: ${u}</small></div><div class="visitas"><b>${v}</b><br>visits</div></div>`).join('');
+  }
+
+  // ---------------------------------------------------------------- Navegación (con el botón Atrás del móvil)
+  let actual = null;
+  function mostrar(id, haciaAtras) {
+    const p = document.getElementById(id); if (!p || p === actual) return;
+    if (actual) { actual.classList.remove('activa'); actual.classList.toggle('atras', !haciaAtras); }
+    p.classList.remove('atras'); p.scrollTop = 0; p.classList.add('activa'); actual = p;
+    if (id === 'c-datos') pintarDatos();
+    if (id === 'c-mis') pintarProxima();
+    app.dataset.menu = p.dataset.menu ? '1' : '0';
+    app.dataset.fab = p.id === "d-agenda" ? "1" : "0";
+    $$('.menu [data-m]').forEach((b) => b.classList.toggle('on', b.dataset.m === p.dataset.menu));
+    $('#hoja-pantalla').textContent = p.dataset.nombre; $('#hoja-nota').textContent = p.dataset.nota;
+    pintarGuia(); parallax();
+  }
+  let pila = [];
+  function ir(id) { pila.push(id); history.pushState({ id, n: pila.length }, '', '#' + id); mostrar(id); }
+  function reiniciar(id) { pila = [id]; history.replaceState({ id, n: 1 }, '', '#' + id); mostrar(id, true); }
+  addEventListener('popstate', (e) => {
+    if (hojaAbierta()) { cerrarHoja(); history.pushState(history.state, ''); return; }
+    const id = e.state?.id || (app.dataset.lado === 'duenas' ? 'd-entrada' : 'c-inicio');
+    pila = pila.slice(0, e.state?.n || 1); mostrar(id, true);
+  });
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-ir],[data-atras],[data-inicio],[data-ir-menu]'); if (!t || t.closest('#elegido')) return;
+    if (t.dataset.ir) ir(t.dataset.ir);
+    else if (t.dataset.inicio) { app.dataset.lado = t.dataset.inicio.startsWith('d') ? 'duenas' : 'clientas'; reiniciar(t.dataset.inicio); }
+    else if (t.dataset.irMenu) reiniciar(t.dataset.irMenu);
+    else if (pila.length > 1) history.back(); else reiniciar(app.dataset.lado === 'duenas' ? 'd-entrada' : 'c-inicio');
+  });
+  $('#btn-confirmar').addEventListener('click', confirmar);
+
+  // ---------------------------------------------------------------- Avisos de "en la app real…"
+  const aviso = $('#aviso'); let tAviso;
+  function avisar(txt) { aviso.textContent = txt; aviso.classList.add('ver'); clearTimeout(tAviso); tAviso = setTimeout(() => aviso.classList.remove('ver'), 2600); }
+  function enlazarAvisos(raiz) { $$('[data-aviso]', raiz).forEach((b) => b.addEventListener('click', () => avisar(b.dataset.aviso))); }
+  enlazarAvisos(document);
+  $$('.op').forEach((b) => b.addEventListener('click', () => b.classList.toggle('sel')));
+  $$('[data-switch]').forEach((s) => s.addEventListener('click', () => { const en = s.getAttribute('aria-checked') !== 'true'; s.setAttribute('aria-checked', en); s.setAttribute('aria-label', en ? 'English' : 'Español'); if (!en) avisar('En la app real todo pasa a español. En este prototipo solo está en inglés.'); }));
+
+  // ---------------------------------------------------------------- Estilo y Navidad
+  const COPOS = { suave: [[12, 84, 14, .75], [80, 130, 12, .65], [62, 280, 16, .55], [22, 250, 10, .6]], fuerte: [[8, 70, 16, .9], [88, 100, 13, .8], [44, 48, 10, .7], [70, 230, 18, .75], [16, 300, 12, .8], [54, 170, 9, .7]] };
+  $('#guirnalda').innerHTML = Array.from({ length: 11 }, (_, i) => `<i style="--c:${['#d6304f', '#e9b949', '#2f8f62'][i % 3]}; margin-top:${14 + (i % 2) * 6}px; animation-delay:${i * .2}s"></i>`).join('');
+  function aplicar() {
+    app.classList.toggle('cristal', estado.estilo === 'cristal'); app.classList.toggle('plastilina', estado.estilo === 'plastilina');
+    app.classList.toggle('nav-suave', estado.navidad === 'suave'); app.classList.toggle('nav-fuerte', estado.navidad === 'fuerte');
+    $('#copos').innerHTML = (COPOS[estado.navidad] || []).map(([x, y, t, o]) => `<span style="left:${x}%; top:${y}px; font-size:${t}px; opacity:${o}">❄</span>`).join('');
+    $$('#seg-navidad button').forEach((b) => b.classList.toggle('on', b.dataset.nav === estado.navidad));
+    document.querySelector('meta[name=theme-color]').content = estado.estilo === 'cristal' ? '#fbe9f3' : '#fdf3f7';
+    try { localStorage.setItem('bwr-proto', JSON.stringify({ estilo: estado.estilo, navidad: estado.navidad })); } catch (e) {}
+    pintarGuia();
+  }
+  $$('#seg-navidad button').forEach((b) => b.addEventListener('click', () => { estado.navidad = b.dataset.nav; aplicar(); }));
+
+  // ---------------------------------------------------------------- Guía en español
+  const hoja = $('#hoja'), velo = $('#velo');
+  const hojaAbierta = () => hoja.classList.contains('abierta');
+  function abrirHoja() { hoja.classList.add('abierta'); velo.classList.add('abierto'); }
+  function cerrarHoja() { hoja.classList.remove('abierta'); velo.classList.remove('abierto'); }
+  function pintarGuia() {
+    const v = { estilo: estado.estilo, navidad: estado.navidad, app: app.dataset.lado || 'clientas' };
+    $$('.eleccion').forEach((g) => $$('button', g).forEach((b) => b.classList.toggle('on', b.dataset.v === v[g.dataset.grupo])));
+  }
+  $('#pincel').addEventListener('click', abrirHoja);
+  velo.addEventListener('click', cerrarHoja); $('#cerrar-hoja').addEventListener('click', cerrarHoja);
+  $$('.eleccion button').forEach((b) => b.addEventListener('click', () => {
+    const g = b.parentElement.dataset.grupo;
+    if (g === 'app') { app.dataset.lado = b.dataset.v; reiniciar(b.dataset.v === 'duenas' ? 'd-entrada' : 'c-inicio'); cerrarHoja(); return; }
+    estado[g] = b.dataset.v; aplicar();
+  }));
+  $$('[data-empezar]').forEach((b) => b.addEventListener('click', () => {
+    estado.estilo = b.dataset.empezar; aplicar(); $('#portada').classList.add('oculta');
+    try { sessionStorage.setItem('bwr-portada', '1'); } catch (e) {}
+  }));
+
+  // ---------------------------------------------------------------- Parallax (solo cristal)
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let px = 0, py = 0, pend = false;
+  function parallax() {
+    if (quieto || pend) return; pend = true;
+    requestAnimationFrame(() => {
+      pend = false; const s = actual ? actual.scrollTop : 0;
+      $$('.capa').forEach((c) => { const p = +c.dataset.prof; c.style.transform = `translate3d(${px * p * 26}px, ${-s * p + py * p * 26}px, 0)`; });
+      if (actual) $$('.chipf', actual).forEach((c) => { const p = +c.dataset.prof || .5; c.style.transform = `translate3d(${px * p * 14}px, ${s * p * .25 + py * p * 14}px, 0)`; });
+    });
+  }
+  $$('.pantalla').forEach((p) => p.addEventListener('scroll', parallax, { passive: true }));
+  app.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const r = app.getBoundingClientRect(); px = (e.clientX - r.left) / r.width - .5; py = (e.clientY - r.top) / r.height - .5; parallax(); });
+  addEventListener('deviceorientation', (e) => { if (e.gamma == null) return; px = Math.max(-.5, Math.min(.5, e.gamma / 60)); py = Math.max(-.5, Math.min(.5, (e.beta - 45) / 60)); parallax(); });
+
+  // ---------------------------------------------------------------- Arranque
+  try { const g = JSON.parse(localStorage.getItem('bwr-proto') || 'null'); if (g) { estado.estilo = g.estilo; estado.navidad = g.navidad; } } catch (e) {}
+  try { if (sessionStorage.getItem('bwr-portada')) $('#portada').classList.add('oculta'); } catch (e) {}
+  pintarPopulares(); pintarBento(); pintarLista(); pintarDuena(); aplicar();
+  const inicial = (location.hash || '').slice(1);
+  const valido = document.getElementById(inicial)?.classList.contains('pantalla');
+  app.dataset.lado = valido && inicial.startsWith('d-') ? 'duenas' : 'clientas';
+  reiniciar(valido && ['c-inicio', 'd-entrada', 'd-inicio', 'd-agenda', 'd-clientes', 'd-mas', 'c-servicios'].includes(inicial) ? inicial : (app.dataset.lado === 'duenas' ? 'd-entrada' : 'c-inicio'));
+  if (inicial === 'c-servicios') { pila = ['c-inicio', 'c-servicios']; }
+})();
+</script>
+</body>
+</html>
