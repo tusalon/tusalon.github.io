@@ -2,7 +2,7 @@
    Estrategia: red primero con respaldo en caché, para que la app
    siempre esté al día pero abra también sin conexión. */
 'use strict';
-var CACHE = 'planificador-v10';
+var CACHE = 'planificador-v11';
 var BASE = ['./', './index.html', './icono.png', './manifest.json'];
 
 self.addEventListener('install', function (e) {
@@ -49,14 +49,17 @@ self.addEventListener('push', function (e) {
     body: d.cuerpo || '',
     icon: 'icono.png',
     badge: 'icono.png',
-    data: { url: './' }
+    data: { url: d.url || './' }
   }));
 });
 
 self.addEventListener('notificationclick', function (e) {
   e.notification.close();
+  var url = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
-    for (var i = 0; i < cs.length; i++) { if ('focus' in cs[i]) return cs[i].focus(); }
-    return self.clients.openWindow('./');
+    for (var i = 0; i < cs.length; i++) {
+      if ('focus' in cs[i]) { cs[i].postMessage({ abrir: url }); return cs[i].focus(); }
+    }
+    return self.clients.openWindow(url);
   }));
 });

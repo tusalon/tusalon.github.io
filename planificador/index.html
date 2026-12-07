@@ -317,6 +317,11 @@
   .mas-opc summary::-webkit-details-marker{display:none}
   .mas-opc .herr{margin-top:12px}
   .linea-mini{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--turquesa-texto);font-weight:600;margin-bottom:14px;cursor:pointer;justify-content:center}
+  .nota .autor{font-weight:600;color:var(--texto)}
+  .nota.sin-rev{box-shadow:0 0 0 2px var(--oro),0 8px 24px rgb(20 30 50/.1)}
+  .nota .rev{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:11.5px;color:var(--texto-3)}
+  .nota .rev button{font-size:12px;padding:7px 13px}
+  .fila-it .fm .nueva{color:var(--oro-texto);font-weight:700}
 </style>
 </head>
 <body>
@@ -771,6 +776,7 @@ function iniciar(){
     })
     .on('postgres_changes',{event:'*',schema:'public',table:'planificador_notas'},function(p){
       if(p.eventType==='INSERT'){if(!notas.some(function(n){return n.id===p.new.id;}))notas.push(p.new);}
+      else if(p.eventType==='UPDATE'){notas=notas.map(function(n){return n.id===p.new.id?p.new:n;});}
       else if(p.eventType==='DELETE'){notas=notas.filter(function(n){return n.id!==p.old.id;});}
       cachear();render();if(detalleId)renderDetalle();
     })
@@ -800,17 +806,18 @@ function iniciar(){
   setInterval(avisarReuniones,30000);
   cargar().then(function(){
     renderReu();avisarReuniones();
+    abrirTareaDeEnlace(location.href);
     var v=items.filter(vencida);
     if(v.length)setTimeout(function(){toast(v.length+' pendiente'+(v.length>1?'s':'')+' con fecha vencida');},700);
   });
 }
 
-async function registrar(tipo,texto){
+async function registrar(tipo,texto,url){
   var ev={tipo:tipo,texto:texto,cuando:new Date().toISOString(),id:'tmp'+Math.random()};
   eventos.unshift(ev);render();renderAct();
   var r=await db.from('planificador_eventos').insert({tipo:tipo,texto:texto}).select().single();
   if(!r.error){ev.id=r.data.id;ev.cuando=r.data.cuando;cachear();}
-  pushAviso(texto);
+  pushAviso(texto,url);
 }
 
 function ultimoVisto(){return localStorage.getItem(VISTO)||'1970-01-01';}
@@ -853,7 +860,9 @@ function plantilla(it){
   var m=[ESTADOS[it.estado]];
   if(it.prioridad==='alta'&&it.estado!=='cumplido')m.push('Alta');
   if(it.fecha)m.push(venc?'<span class="rojo">Venció '+fechaCorta(it.fecha)+'</span>':fechaCorta(it.fecha));
-  if(nPreg)m.push(nPreg+' pregunta'+(nPreg>1?'s':''));
+  var nNuevas=nn.filter(function(n){return !n.revisada&&!esMia(n);}).length;
+  if(nNuevas)m.push('<span class="nueva">● '+nNuevas+' nota'+(nNuevas>1?'s':'')+' sin revisar</span>');
+  else if(nPreg)m.push(nPreg+' pregunta'+(nPreg>1?'s':''));
   else if(nn.length)m.push(nn.length+' nota'+(nn.length>1?'s':''));
   return '<div class="fila-it vidrio e-'+it.estado+'" data-acc="ver" data-id="'+it.id+'">'
     +'<span class="pe '+it.estado+'"></span>'
@@ -911,11 +920,15 @@ function renderDetalle(){
     +(nc?'<button class="pill pill-suave" data-acc="vercont" data-id="'+it.id+'">🎬 Ver su contenido ('+nc+')</button>':'')+'</div>';
   var nn=notasDe(detalleId);
   $('#listaNotas').innerHTML=nn.length?nn.map(function(n){
-    return '<div class="nota vidrio n-'+esc(n.tipo)+'">'
+    var mia=esMia(n),pend=!n.revisada;
+    return '<div class="nota vidrio n-'+esc(n.tipo)+(pend&&!mia?' sin-rev':'')+'">'
       +'<button class="quitar-nota" data-nota="'+n.id+'" aria-label="Borrar">✕</button>'
-      +'<div class="tipo-nota">'+(n.tipo==='pregunta'?'Pregunta':'Avance')+'</div>'
+      +'<div class="tipo-nota">'+(n.tipo==='pregunta'?'Pregunta':'Nota')+'</div>'
       +esc(n.texto)
-      +'<div class="cuando">'+cuandoTexto(n.cuando)+'</div>'
+      +'<div class="cuando">'+(n.autor?'<span class="autor">'+esc(n.autor)+'</span> · ':'')+cuandoTexto(n.cuando)+'</div>'
+      +(pend
+        ?(mia?'<div class="rev">Esperando que la revisen</div>':'<div class="rev"><button class="pill pill-negra" data-revisar="'+n.id+'">✓ Revisado</button></div>')
+        :(n.revisada_por?'<div class="rev">✓ Revisado por '+esc(n.revisada_por)+'</div>':''))
     +'</div>';
   }).join(''):'<div class="vacio">Sin preguntas ni avances todavía</div>';
 }
@@ -929,18 +942,40 @@ document.querySelectorAll('#segNota button').forEach(function(b){b.addEventListe
 async function agregarNota(){
   var texto=$('#nTexto').value.trim();
   if(!texto||!detalleId)return;
+  var autor=miNombre();if(!autor){toast('Escribe tu nombre para firmar la nota');return;}
   var it=porId(detalleId),btn=$('#btnNotaAdd');btn.disabled=true;
   try{
-    var r=await db.from('planificador_notas').insert({item_id:detalleId,tipo:tipoNota,texto:texto}).select().single();
+    var r=await db.from('planificador_notas').insert({item_id:detalleId,tipo:tipoNota,texto:texto,autor:autor}).select().single();
     if(r.error)throw r.error;
     if(!notas.some(function(n){return n.id===r.data.id;}))notas.push(r.data);
-    registrar('otro',(tipoNota==='pregunta'?'Pregunta':'Avance')+' en «'+it.titulo+'»: '+texto);
+    registrar('nuevo',autor+' dejó '+(tipoNota==='pregunta'?'una pregunta':'una nota')+' en «'+it.titulo+'»: '+texto,'./?tarea='+it.id);
     $('#nTexto').value='';
     cachear();render();renderDetalle();
     $('#listaNotas').scrollTop=$('#listaNotas').scrollHeight;
   }catch(e){toast('No se pudo guardar, revisa la conexión');}
   btn.disabled=false;
 }
+function esMia(n){var q=quien();return !!(q&&n.autor&&n.autor.toLowerCase()===q.toLowerCase());}
+document.addEventListener('click',async function(e){
+  var b=e.target.closest('[data-revisar]');if(!b)return;
+  var n=notas.find(function(x){return x.id===b.dataset.revisar;});if(!n)return;
+  var yo=miNombre();if(!yo)return;
+  b.disabled=true;
+  var r=await db.from('planificador_notas').update({revisada:true,revisada_por:yo,revisada_en:new Date().toISOString()}).eq('id',n.id).select().single();
+  if(r.error){toast('No se pudo guardar, revisa la conexión');b.disabled=false;return;}
+  notas=notas.map(function(x){return x.id===n.id?r.data:x;});
+  cachear();render();renderDetalle();toast('Marcada como revisada');
+  var it=porId(n.item_id);
+  registrar('revision',yo+' revisó '+(n.autor?'la nota de '+n.autor:'una nota')+' en «'+(it?it.titulo:'')+'»','./?tarea='+n.item_id);
+});
+function abrirTareaDeEnlace(url){
+  try{var id=new URL(url,location.href).searchParams.get('tarea');}catch(e){return;}
+  if(!id)return;
+  if(!porId(id))return;
+  ponerVista('pend');abrirDetalle(id);
+  history.replaceState(null,'',location.pathname);
+}
+if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.abrir)abrirTareaDeEnlace(e.data.abrir);});
 $('#btnNotaAdd').addEventListener('click',agregarNota);
 $('#nTexto').addEventListener('keydown',function(e){if(e.key==='Enter')agregarNota();});
 document.addEventListener('click',async function(e){
@@ -1047,11 +1082,16 @@ async function llamarPush(cuerpo){
   var r=await fetch(FN_PUSH,{method:'POST',headers:{'Content-Type':'application/json','x-pin':pinActual},body:JSON.stringify(cuerpo)});
   return r.json();
 }
+function miNombre(){
+  var n=quien();
+  if(!n){n=(prompt('¿Quién eres? (Lily, Ricardo, Raudael…)','')||'').trim().slice(0,30);if(n){try{localStorage.setItem(K_QUIEN,n);}catch(e){}}}
+  return n;
+}
 function quien(){try{return localStorage.getItem(K_QUIEN)||'';}catch(e){return'';}}
-function pushAviso(texto){
+function pushAviso(texto,url){
   if(!pinActual)return;
   var q=quien();
-  llamarPush({accion:'avisar',titulo:(q?q+' · ':'')+'Planificador LR',cuerpo:texto,excepto:miEndpoint}).catch(function(){});
+  llamarPush({accion:'avisar',titulo:(q?q+' · ':'')+'Planificador LR',cuerpo:texto,excepto:miEndpoint,url:url||'./'}).catch(function(){});
 }
 function b64aU8(b){var p='='.repeat((4-b.length%4)%4),s=atob((b+p).replace(/-/g,'+').replace(/_/g,'/')),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u;}
 var K_ENDPOINT='planificador-endpoint-v1';
