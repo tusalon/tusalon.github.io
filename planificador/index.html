@@ -258,6 +258,18 @@
   .seg4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
   .seg4 button{padding:10px 4px;border-radius:999px;font-size:12px;font-weight:500}
   .seg4 button.sel{background:var(--texto);color:#f4f1e8}
+  .meta-sem{border-radius:1.4rem;padding:13px 15px;margin-bottom:16px}
+  .meta-sem .mcab{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+  .meta-sem .mcab span{flex:1}
+  .meta-sem .mcab button{font-size:12px;padding:7px 13px}
+  .meta-sem .mfila{display:flex;gap:6px;flex-wrap:wrap}
+  .meta-sem .mfila .tag{font-variant-numeric:tabular-nums}
+  .t-ok{background:rgb(79 184 201/.18);color:var(--turquesa-texto)}
+  .t-falta{background:var(--accent);color:var(--oro-texto)}
+  .meta-sem .macuerdo{font-size:11.5px;color:var(--texto-3);margin-top:8px}
+  .meta-sem .msin{font-size:13px;color:var(--texto-2)}
+  .num-meta{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .campo input[type=number]{width:100%;border-radius:var(--radio);padding:12px 14px;outline:none}
 </style>
 </head>
 <body>
@@ -307,6 +319,7 @@
       <button class="pill pill-suave" id="semSig" aria-label="Semana siguiente">›</button>
     </div>
     <div class="sem-resumen etiqueta" id="semResumen"></div>
+    <div class="meta-sem vidrio" id="metaSem"></div>
     <div id="semDias"></div>
     <div class="herr" style="margin-top:14px">
       <button class="pill pill-suave" id="btnSemHoy">Esta semana</button>
@@ -365,6 +378,29 @@
 </div>
 
 <button class="fab pill pill-negra" id="btnNuevo" style="display:none"><span>+</span> Nuevo</button>
+
+<!-- Modal meta semanal -->
+<div class="velo" id="veloMeta">
+  <div class="modal vidrio-fuerte">
+    <h3 class="serif">Meta de cada semana</h3>
+    <p style="font-size:13px;color:var(--texto-2);margin:-6px 0 14px">Cuánto contenido se publica cada semana. Déjalo en blanco si ese formato no entra.</p>
+    <div class="num-meta">
+      <div class="campo"><label class="etiqueta">Reels</label><input class="hundido" type="number" id="mReel" min="0" max="30" inputmode="numeric"></div>
+      <div class="campo"><label class="etiqueta">Carruseles</label><input class="hundido" type="number" id="mCarrusel" min="0" max="30" inputmode="numeric"></div>
+      <div class="campo"><label class="etiqueta">Días con historias</label><input class="hundido" type="number" id="mHistorias" min="0" max="7" inputmode="numeric"></div>
+      <div class="campo"><label class="etiqueta">Posts</label><input class="hundido" type="number" id="mPost" min="0" max="30" inputmode="numeric"></div>
+      <div class="campo"><label class="etiqueta">Directos</label><input class="hundido" type="number" id="mLive" min="0" max="7" inputmode="numeric"></div>
+    </div>
+    <div class="campo">
+      <label class="etiqueta">Acordado entre</label>
+      <input class="hundido" type="text" id="mAcordado" maxlength="120" placeholder="Por ejemplo: Lily y Roma">
+    </div>
+    <div class="pie">
+      <button class="pill pill-suave btn-cancelar" id="mCancelar">Cancelar</button>
+      <button class="pill pill-negra btn-guardar" id="mGuardar">Guardar meta</button>
+    </div>
+  </div>
+</div>
 
 <!-- Modal pieza de contenido -->
 <div class="velo" id="veloCont">
@@ -550,7 +586,7 @@ var CACHE='planificador-lr-rservas-v2';
 var VISTO='planificador-visto-v2';
 var PIN_GUARDADO='planificador-pin-v1';
 
-var db=null,items=[],eventos=[],reuniones=[],notas=[],contenido=[],cargado=false;
+var db=null,items=[],eventos=[],reuniones=[],notas=[],contenido=[],meta=null,cargado=false;
 var detalleId=null;
 var AVISADAS='planificador-reu-avisadas-v1';
 var filtro='activos',busqueda='';
@@ -633,8 +669,8 @@ $('#btnSalir')&&$('#btnSalir').addEventListener('click',function(){
 });
 
 /* ================= APP ================= */
-function cachear(){try{localStorage.setItem(CACHE,JSON.stringify({items:items,eventos:eventos,reuniones:reuniones,notas:notas,contenido:contenido}));}catch(e){}}
-function desdeCache(){try{var d=JSON.parse(localStorage.getItem(CACHE));if(d&&Array.isArray(d.items)){items=d.items;eventos=d.eventos||[];reuniones=d.reuniones||[];notas=d.notas||[];contenido=d.contenido||[];return true;}}catch(e){}return false;}
+function cachear(){try{localStorage.setItem(CACHE,JSON.stringify({items:items,eventos:eventos,reuniones:reuniones,notas:notas,contenido:contenido,meta:meta}));}catch(e){}}
+function desdeCache(){try{var d=JSON.parse(localStorage.getItem(CACHE));if(d&&Array.isArray(d.items)){items=d.items;eventos=d.eventos||[];reuniones=d.reuniones||[];notas=d.notas||[];contenido=d.contenido||[];meta=d.meta||null;return true;}}catch(e){}return false;}
 
 async function cargar(){
   try{
@@ -643,8 +679,9 @@ async function cargar(){
     var r3=await db.from('planificador_reuniones').select('*').order('cuando',{ascending:true});
     var r4=await db.from('planificador_notas').select('*').order('cuando',{ascending:true});
     var r5=await db.from('planificador_contenido').select('*').order('fecha',{ascending:true});
+    var r6=await db.from('planificador_meta').select('*').eq('id',1).maybeSingle();
     if(r1.error||r2.error||r3.error||r4.error||r5.error)throw(r1.error||r2.error||r3.error||r4.error||r5.error);
-    items=r1.data;eventos=r2.data;reuniones=r3.data;notas=r4.data;contenido=r5.data;cargado=true;
+    items=r1.data;eventos=r2.data;reuniones=r3.data;notas=r4.data;contenido=r5.data;meta=r6.error?null:r6.data;cargado=true;
     setCon(true,'En línea · sincronizado');
     cachear();render();
   }catch(e){
@@ -673,6 +710,9 @@ function iniciar(){
       if(p.eventType==='INSERT'){if(!notas.some(function(n){return n.id===p.new.id;}))notas.push(p.new);}
       else if(p.eventType==='DELETE'){notas=notas.filter(function(n){return n.id!==p.old.id;});}
       cachear();render();if(detalleId)renderDetalle();
+    })
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'planificador_meta'},function(p){
+      meta=p.new;cachear();renderCont();
     })
     .on('postgres_changes',{event:'*',schema:'public',table:'planificador_contenido'},function(p){
       if(p.eventType==='INSERT'){if(!contenido.some(function(c){return c.id===p.new.id;}))contenido.push(p.new);}
@@ -1142,7 +1182,52 @@ function renderCont(){
     h+='</div>';
   }
   $('#semDias').innerHTML=h;
+  renderMeta(ps);
 }
+var META_F=[['reel','Reels'],['carrusel','Carruseles'],['historias','Días con historias'],['post','Posts'],['live','Directos']];
+function metaDefinida(){return meta&&META_F.some(function(f){return meta[f[0]]!=null;});}
+function renderMeta(ps){
+  var z=$('#metaSem');if(!z)return;
+  if(!metaDefinida()){
+    z.innerHTML='<div class="mcab"><span class="etiqueta">Meta semanal</span><button class="pill pill-negra" data-meta="1">Definir</button></div><div class="msin">Aún no está acordado cuánto contenido sale cada semana.</div>';
+    return;
+  }
+  var dias={};
+  ps.forEach(function(c){if(c.formato==='historias')dias[c.fecha]=1;});
+  var chips=META_F.filter(function(f){return meta[f[0]]!=null&&meta[f[0]]>0;}).map(function(f){
+    var n=f[0]==='historias'?Object.keys(dias).length:ps.filter(function(c){return c.formato===f[0];}).length;
+    var obj=meta[f[0]],ok=n>=obj;
+    return '<span class="tag '+(ok?'t-ok':'t-falta')+'">'+(ok?'✓ ':'')+f[1]+' '+n+'/'+obj+'</span>';
+  }).join('');
+  z.innerHTML='<div class="mcab"><span class="etiqueta">Meta semanal</span><button class="pill pill-suave" data-meta="1">Editar</button></div>'
+    +'<div class="mfila">'+chips+'</div>'
+    +(meta.acordado?'<div class="macuerdo">Acordado entre '+esc(meta.acordado)+'</div>':'');
+}
+document.addEventListener('click',function(e){if(e.target.closest('[data-meta]'))abrirMeta();});
+function abrirMeta(){
+  var m=meta||{};
+  $('#mReel').value=m.reel==null?'':m.reel;$('#mCarrusel').value=m.carrusel==null?'':m.carrusel;
+  $('#mHistorias').value=m.historias==null?'':m.historias;$('#mPost').value=m.post==null?'':m.post;
+  $('#mLive').value=m.live==null?'':m.live;$('#mAcordado').value=m.acordado||'';
+  $('#veloMeta').classList.add('abierto');
+}
+function cerrarMeta(){$('#veloMeta').classList.remove('abierto');}
+$('#mCancelar').addEventListener('click',cerrarMeta);
+$('#veloMeta').addEventListener('click',function(e){if(e.target===e.currentTarget)cerrarMeta();});
+$('#mGuardar').addEventListener('click',async function(){
+  function n(id,max){var v=$(id).value.trim();if(v==='')return null;v=Math.round(+v);return isNaN(v)?null:Math.max(0,Math.min(max,v));}
+  var datos={reel:n('#mReel',30),carrusel:n('#mCarrusel',30),historias:n('#mHistorias',7),post:n('#mPost',30),live:n('#mLive',7),
+    acordado:$('#mAcordado').value.trim()||null,actualizado:new Date().toISOString()};
+  var btn=$('#mGuardar');btn.disabled=true;
+  try{
+    var r=await db.from('planificador_meta').update(datos).eq('id',1).select().single();
+    if(r.error)throw r.error;
+    meta=r.data;cachear();renderCont();cerrarMeta();toast('Meta guardada');
+    var partes=META_F.filter(function(f){return meta[f[0]];}).map(function(f){return meta[f[0]]+' '+f[1].toLowerCase();});
+    registrar('otro','Meta semanal de contenido: '+(partes.join(', ')||'sin meta')+(meta.acordado?' (acordado entre '+meta.acordado+')':''));
+  }catch(e){toast('No se pudo guardar, revisa la conexión');}
+  btn.disabled=false;
+});
 function plantillaPieza(c){
   var t=c.item_id?porId(c.item_id):null;
   return '<div class="pieza vidrio e-'+c.estado+'" data-cver="'+c.id+'">'
