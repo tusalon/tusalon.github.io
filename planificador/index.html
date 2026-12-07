@@ -278,14 +278,7 @@
   .lsec{margin-bottom:18px}
   .lsec h4{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.14em;color:var(--texto-2);margin-bottom:7px}
   .lsec .ltxt{border-radius:1.25rem;padding:13px 15px;font-size:13.5px;line-height:1.6;white-space:pre-wrap}
-  .lsec .ldia{display:flex;gap:10px;padding:9px 13px;border-radius:1rem;margin-bottom:6px;font-size:13px;align-items:baseline}
-  .lsec .ldia b{width:84px;flex-shrink:0;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--texto-2)}
-  .lsec .ldia span{flex:1}
   .ledit textarea{width:100%;min-height:120px;border-radius:1.25rem;padding:12px 14px;outline:none;resize:vertical;font-size:13.5px;line-height:1.5}
-  .lfila{display:grid;grid-template-columns:1fr 1fr 30px;gap:6px;margin-bottom:10px;align-items:center;padding-bottom:10px;border-bottom:1px solid rgb(11 11 12/.06)}
-  .lfila select,.lfila input{width:100%;border-radius:999px;padding:9px 10px;outline:none;font-size:12.5px;appearance:none;min-width:0}
-  .lfila button{width:30px;height:30px;border-radius:999px;color:var(--texto-3)}
-  .lsec .quien-sec{color:var(--oro-texto);font-weight:600}
   #panelLinea .lista{padding-bottom:30px}
   .c-estado.aprobar{background:rgb(166 30 30/.1);color:var(--rojo)}
   .c-estado.aprobado{background:rgb(79 184 201/.18);color:var(--turquesa-texto)}
@@ -346,7 +339,6 @@
     <div id="semDias"></div>
     <div class="herr" style="margin-top:14px">
       <button class="pill pill-suave" id="btnSemHoy">Esta semana</button>
-      <button class="pill pill-suave" id="btnAplicarSec">Aplicar secuencia</button>
       <button class="pill pill-suave" id="btnCopiarSemana">Copiar semana</button>
     </div>
   </div>
@@ -403,11 +395,11 @@
 
 <button class="fab pill pill-negra" id="btnNuevo" style="display:none"><span>+</span> Nuevo</button>
 
-<!-- Panel línea editorial -->
+<!-- Panel aprobación de frecuencia y tipo de contenido -->
 <div class="panel-act" id="panelLinea">
   <div class="cab">
     <button class="pill pill-suave volver" id="lVolver">←</button>
-    <h2 class="serif det-cab-tit">Línea editorial de LR Pro Line</h2>
+    <h2 class="serif det-cab-tit">Frecuencia y tipo de contenido</h2>
   </div>
   <div class="lista" id="lineaCuerpo"></div>
   <div class="det-pie">
@@ -1237,39 +1229,28 @@ function renderCont(){
   renderMeta(ps);
   renderLineaCard();
 }
-/* ---------- línea editorial ---------- */
+/* ---------- aprobación: frecuencia y tipo de contenido ---------- */
 var APROB_NEC=3,editandoLinea=false;
 function nombresAprob(){return (linea&&linea.aprobaciones||[]).map(function(a){return a.quien;});}
 function listaY(arr){return arr.length<2?arr.join(''):arr.slice(0,-1).join(', ')+' y '+arr[arr.length-1];}
 function renderLineaCard(){
   var z=$('#lineaCard');if(!z)return;
-  if(!linea){z.innerHTML='<div class="mcab"><span class="etiqueta">Línea editorial</span></div><div class="lest">Cargando…</div>';return;}
+  if(!linea){z.innerHTML='<div class="mcab"><span class="etiqueta">Frecuencia y tipo de contenido</span></div><div class="lest">Cargando…</div>';return;}
   var ap=nombresAprob(),ok=linea.estado==='aprobada';
-  z.innerHTML='<div class="mcab"><span class="etiqueta">Línea editorial</span><span class="tag '+(ok?'t-aprob':'t-prop')+'">'+(ok?'✓ Aprobada':'Propuesta')+'</span></div>'
-    +'<div class="lest">'+(ok?'Aprobada por '+esc(listaY(ap))+'. La secuencia de la semana se mantiene fija.'
-      :(ap.length?'Aprobada por '+esc(listaY(ap))+'. Faltan '+(APROB_NEC-ap.length)+' aprobaciones.':'Frecuencia, estilo, tipos de contenido y secuencia semanal. Pendiente de aprobar por Lily, Ricardo y Roma.'))+'</div>'
-    +'<div class="lbtns"><button class="pill '+(ok?'pill-suave':'pill-negra')+'" id="lVer">'+(ok?'Ver línea editorial':'Revisar y aprobar')+'</button></div>';
+  z.innerHTML='<div class="mcab"><span class="etiqueta">Frecuencia y tipo de contenido</span><span class="tag '+(ok?'t-aprob':'t-prop')+'">'+(ok?'✓ Aprobado':'Por aprobar')+'</span></div>'
+    +'<div class="lest">'+(ok?'Aprobado por '+esc(listaY(ap))+'.'
+      :(ap.length?'Aprobado por '+esc(listaY(ap))+'. Faltan '+(APROB_NEC-ap.length)+'.':'Pendiente de aprobar por Lily, Ricardo y Roma.'))+'</div>'
+    +'<div class="lbtns"><button class="pill '+(ok?'pill-suave':'pill-negra')+'" id="lVer">'+(ok?'Ver':'Revisar y aprobar')+'</button></div>';
 }
 document.addEventListener('click',function(e){if(e.target.closest('#lVer'))abrirLinea();});
-function secOrdenada(sec){return (sec||[]).slice().sort(function(a,b){return a.dia-b.dia||(a.formato==='historias')-(b.formato==='historias');});}
 function renderPanelLinea(){
-  var L=linea||{},c=$('#lineaCuerpo'),ap=L.aprobaciones||[];
-  var h='<div class="lsec"><h4>Estado</h4><div class="ltxt vidrio">'+(L.estado==='aprobada'?'✓ Aprobada':'Propuesta, pendiente de aprobar')+'\n'
-    +(ap.length?ap.map(function(a){return '• '+a.quien+' aprobó el '+new Date(a.cuando).toLocaleDateString('es',{day:'numeric',month:'short'});}).join('\n'):'• Nadie la ha aprobado todavía')+'</div></div>';
-  h+='<div class="lsec"><h4>Frecuencia</h4><div class="ltxt vidrio">'+esc(L.frecuencia||'')+'</div></div>';
-  h+='<div class="lsec"><h4>Secuencia de cada semana</h4>';
-  var sec=secOrdenada(L.secuencia);
-  for(var d=0;d<7;d++){
-    var del=sec.filter(function(x){return x.dia===d;});
-    h+='<div class="ldia vidrio"><b>'+DIAS[d]+'</b><span>'+(del.length?del.map(function(x){return FICO[x.formato]+' '+FORMATOS[x.formato]+(x.quien?' · <span class="quien-sec">'+esc(x.quien)+'</span>':'')+'<br><span style="color:var(--texto-2)">'+esc(x.pilar||'')+'</span>';}).join('<br>'):'<span style="color:var(--texto-3)">Descanso</span>')+'</span></div>';
-  }
-  h+='</div>';
-  h+='<div class="lsec"><h4>Tipos de contenido</h4><div class="ltxt vidrio">'+esc(L.tipos||'')+'</div></div>';
-  h+='<div class="lsec"><h4>Estilo</h4><div class="ltxt vidrio">'+esc(L.estilo||'')+'</div></div>';
-  h+='<div class="lsec"><h4>Dirección de las distribuidoras</h4><div class="ltxt vidrio">'+esc(L.distribuidoras||'Sin definir todavía.')+'</div>'+'<button class="pill pill-suave" id="lCopiarDist" style="padding:10px 16px;font-size:12.5px;margin-top:8px">Copiar guía distribuidoras</button></div>';
-  c.innerHTML=h;
+  var L=linea||{},ap=L.aprobaciones||[];
+  $('#lineaCuerpo').innerHTML='<div class="lsec"><h4>Estado</h4><div class="ltxt vidrio">'+(L.estado==='aprobada'?'✓ Aprobado':'Por aprobar')+'\n'
+    +(ap.length?ap.map(function(a){return '• '+a.quien+' aprobó el '+new Date(a.cuando).toLocaleDateString('es',{day:'numeric',month:'short'});}).join('\n'):'• Nadie lo ha aprobado todavía')+'</div></div>'
+    +'<div class="lsec"><h4>Frecuencia</h4><div class="ltxt vidrio">'+esc(L.frecuencia||'')+'</div></div>'
+    +'<div class="lsec"><h4>Tipo de contenido</h4><div class="ltxt vidrio">'+esc(L.tipos||'')+'</div></div>';
   var yo=quien(),yaAprobe=yo&&ap.some(function(a){return a.quien.toLowerCase()===yo.toLowerCase();});
-  $('#lAprobar').textContent=yaAprobe?'Ya la aprobaste':'Aprobar';
+  $('#lAprobar').textContent=yaAprobe?'Ya lo aprobaste':'Aprobar';
   $('#lAprobar').disabled=!!yaAprobe;
 }
 function modoEdicion(on){
@@ -1280,42 +1261,21 @@ function modoEdicion(on){
 function abrirLinea(){modoEdicion(false);renderPanelLinea();$('#panelLinea').classList.add('abierto');}
 $('#lVolver').addEventListener('click',function(){modoEdicion(false);$('#panelLinea').classList.remove('abierto');});
 $('#lCancelarEd').addEventListener('click',function(){modoEdicion(false);renderPanelLinea();});
-function filaSec(x){
-  return '<div class="lfila">'
-    +'<select class="hundido" data-k="dia">'+DIAS.map(function(n,i){return '<option value="'+i+'"'+(x.dia===i?' selected':'')+'>'+n+'</option>';}).join('')+'</select>'
-    +'<select class="hundido" data-k="formato">'+Object.keys(FORMATOS).map(function(f){return '<option value="'+f+'"'+(x.formato===f?' selected':'')+'>'+FORMATOS[f]+'</option>';}).join('')+'</select>'
-    +'<button data-quitarfila="1" aria-label="Quitar">✕</button>'
-    +'<input class="hundido" data-k="pilar" maxlength="120" value="'+esc(x.pilar||'')+'" placeholder="Qué es la pieza">'
-    +'<input class="hundido" data-k="quien" maxlength="40" list="listaQuienSec" value="'+esc(x.quien||'')+'" placeholder="Quién"></div>';
-}
 $('#lEditar').addEventListener('click',function(){
   var L=linea||{};
   modoEdicion(true);
   $('#lineaCuerpo').innerHTML='<div class="lsec ledit"><h4>Frecuencia</h4><textarea class="hundido" id="leFrec" maxlength="3000">'+esc(L.frecuencia||'')+'</textarea></div>'
-    +'<div class="lsec"><h4>Secuencia de cada semana</h4><div id="leSec">'+secOrdenada(L.secuencia).map(filaSec).join('')+'</div>'
-    +'<button class="pill pill-suave" id="leMasFila" style="padding:9px 15px;font-size:12.5px;margin-top:4px">+ Añadir pieza a la secuencia</button></div>'
-    +'<div class="lsec ledit"><h4>Tipos de contenido</h4><textarea class="hundido" id="leTipos" maxlength="3000">'+esc(L.tipos||'')+'</textarea></div>'
-    +'<div class="lsec ledit"><h4>Estilo</h4><textarea class="hundido" id="leEstilo" maxlength="3000">'+esc(L.estilo||'')+'</textarea></div>'
-    +'<div class="lsec ledit"><h4>Dirección de las distribuidoras</h4><textarea class="hundido" id="leDist" maxlength="5000" style="min-height:200px">'+esc(L.distribuidoras||'')+'</textarea></div>'
-    +'<datalist id="listaQuienSec"><option value="Lily"><option value="LR"><option value="Embajadora"><option value="Distribuidora"><option value="Ricardo"><option value="Roma"></datalist>'
-    +'<div class="nota-pie" style="margin-top:0">Al guardar cambios, la línea vuelve a «Propuesta» y hay que aprobarla de nuevo.</div>';
-});
-document.addEventListener('click',function(e){
-  if(e.target.closest('#leMasFila')){$('#leSec').insertAdjacentHTML('beforeend',filaSec({dia:0,formato:'reel',pilar:'',quien:''}));return;}
-  var q=e.target.closest('[data-quitarfila]');if(q)q.parentNode.remove();
+    +'<div class="lsec ledit"><h4>Tipo de contenido</h4><textarea class="hundido" id="leTipos" maxlength="3000">'+esc(L.tipos||'')+'</textarea></div>'
+    +'<div class="nota-pie" style="margin-top:0">Al guardar cambios vuelve a «Por aprobar» y hay que aprobarlo de nuevo.</div>';
 });
 $('#lGuardar').addEventListener('click',async function(){
-  var sec=[].map.call(document.querySelectorAll('#leSec .lfila'),function(f){
-    return {dia:+f.querySelector('[data-k=dia]').value,formato:f.querySelector('[data-k=formato]').value,pilar:f.querySelector('[data-k=pilar]').value.trim(),quien:f.querySelector('[data-k=quien]').value.trim()};
-  });
-  var datos={frecuencia:$('#leFrec').value.trim(),tipos:$('#leTipos').value.trim(),estilo:$('#leEstilo').value.trim(),distribuidoras:$('#leDist').value.trim(),secuencia:sec,
-    estado:'propuesta',aprobaciones:[],actualizado:new Date().toISOString()};
+  var datos={frecuencia:$('#leFrec').value.trim(),tipos:$('#leTipos').value.trim(),estado:'propuesta',aprobaciones:[],actualizado:new Date().toISOString()};
   var btn=$('#lGuardar');btn.disabled=true;
   try{
     var r=await db.from('planificador_linea').update(datos).eq('id',1).select().single();
     if(r.error)throw r.error;
     linea=r.data;cachear();modoEdicion(false);renderPanelLinea();renderCont();toast('Cambios guardados');
-    registrar('revision','Línea editorial de contenido modificada'+(quien()?' por '+quien():'')+': hay que volver a aprobarla');
+    registrar('revision','Frecuencia y tipo de contenido modificados'+(quien()?' por '+quien():'')+': hay que volver a aprobarlos');
   }catch(e){toast('No se pudo guardar, revisa la conexión');}
   btn.disabled=false;
 });
@@ -1332,40 +1292,9 @@ $('#lAprobar').addEventListener('click',async function(){
     var r=await db.from('planificador_linea').update({aprobaciones:ap,estado:estado,actualizado:new Date().toISOString()}).eq('id',1).select().single();
     if(r.error)throw r.error;
     linea=r.data;cachear();renderPanelLinea();renderCont();
-    toast(estado==='aprobada'?'¡Línea editorial aprobada por los tres!':'Aprobada por ti; faltan '+(APROB_NEC-ap.length));
-    registrar(estado==='aprobada'?'cumplido':'otro',estado==='aprobada'?'Línea editorial de contenido APROBADA por '+listaY(ap.map(function(a){return a.quien;})):yo+' aprobó la línea editorial de contenido (faltan '+(APROB_NEC-ap.length)+')');
+    toast(estado==='aprobada'?'¡Aprobado por los tres!':'Aprobado por ti; faltan '+(APROB_NEC-ap.length));
+    registrar(estado==='aprobada'?'cumplido':'otro',estado==='aprobada'?'Frecuencia y tipo de contenido APROBADOS por '+listaY(ap.map(function(a){return a.quien;})):yo+' aprobó la frecuencia y el tipo de contenido (faltan '+(APROB_NEC-ap.length)+')');
   }catch(e){toast('No se pudo guardar, revisa la conexión');btn.disabled=false;}
-});
-document.addEventListener('click',async function(e){
-  if(!e.target.closest('#lCopiarDist'))return;
-  var L=linea||{},fin=masDias(semanaIni,6),ps=piezasSemana();
-  var txt='GUÍA DE CONTENIDO PARA DISTRIBUIDORAS — LR PRO LINE\nSemana del '+semanaIni.getDate()+' '+MESES[semanaIni.getMonth()]+' al '+fin.getDate()+' '+MESES[fin.getMonth()]+'\n\n'+(L.distribuidoras||'');
-  if(ps.length){
-    txt+='\n\nPLAN DE LR ESTA SEMANA (para que compartas y hables del mismo tema)\n';
-    for(var i=0;i<7;i++){
-      var iso=isoDe(masDias(semanaIni,i)),del=ps.filter(function(c){return c.fecha===iso;});
-      if(del.length)txt+=DIAS[i]+': '+del.map(function(c){return FORMATOS[c.formato]+' — '+c.titulo;}).join(' · ')+'\n';
-    }
-  }
-  try{await navigator.clipboard.writeText(txt);toast('Guía copiada, lista para enviar por WhatsApp');}
-  catch(x){prompt('Copia la guía:',txt);}
-});
-$('#btnAplicarSec').addEventListener('click',async function(){
-  if(!linea||!(linea.secuencia||[]).length){toast('No hay secuencia definida');return;}
-  if(linea.estado!=='aprobada'&&!confirm('La línea editorial aún no está aprobada. ¿Aplicar la secuencia propuesta a esta semana igualmente?'))return;
-  var nuevas=[];
-  linea.secuencia.forEach(function(x){
-    var iso=isoDe(masDias(semanaIni,x.dia));
-    var ya=contenido.some(function(c){return c.fecha===iso&&c.formato===x.formato;})||nuevas.some(function(c){return c.fecha===iso&&c.formato===x.formato;});
-    if(!ya)nuevas.push({fecha:iso,formato:x.formato,plataforma:x.formato==='historias'?'instagram':'ig-tiktok',titulo:(x.pilar||FORMATOS[x.formato])+' — por definir',pilar:x.pilar||null,responsable:x.quien||null,estado:'idea'});
-  });
-  if(!nuevas.length){toast('Esta semana ya tiene todas las piezas de la secuencia');return;}
-  if(!confirm('Se añadirán '+nuevas.length+' piezas a la semana (las que ya existen se respetan). ¿Seguir?'))return;
-  var r=await db.from('planificador_contenido').insert(nuevas).select();
-  if(r.error){toast('No se pudo guardar, revisa la conexión');return;}
-  r.data.forEach(function(c){if(!contenido.some(function(x){return x.id===c.id;}))contenido.push(c);});
-  cachear();render();toast(nuevas.length+' piezas añadidas');
-  registrar('nuevo','Secuencia aplicada a la semana del '+semanaIni.getDate()+' '+MESES[semanaIni.getMonth()]+': '+nuevas.length+' piezas por definir');
 });
 
 var META_F=[['reel','Reels'],['carrusel','Carruseles'],['historias','Días con historias'],['post','Posts'],['live','Directos']];
